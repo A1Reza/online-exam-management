@@ -195,3 +195,29 @@ Authorization: Basic admin admin
 Accept: application/json
 
 
+### Change Admin Password - Incorrect Current Password
+# Expected: 400 Bad Request
+PATCH http://127.0.0.1:8080/api/admin/password
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "currentPassword": "incorrect-password",
+  "newPassword": "{{newAdminPassword}}"
+}
+
+
+### Change Admin Password - Success
+# Expected: 200 OK
+PATCH http://127.0.0.1:8080/api/admin/password
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "currentPassword": "{{adminPassword}}",
+  "newPassword": "{{newAdminPassword}}"
+}
+
+
