@@ -1,0 +1,23 @@
+
+### Admin without authentication
+# Expected: 401 Unauthorized
+GET http://127.0.0.1:8080/api/admin/users
+Accept: application/json
+
+
+### Admin with correct credentials
+# Expected: 404 Not Found (Controller not implemented yet)
+GET http://127.0.0.1:8080/api/admin/users
+Authorization: Basic admin admin
+Accept: application/json
+
+
+### ADMIN accessing TEACHER route
+# Expected: 403 Forbidden
+GET http://127.0.0.1:8080/api/teacher/exams
+Authorization: Basic admin admin
+Accept: application/json
+
+### Swagger - Public
+GET http://localhost:8080/v3/api-docs
+Accept: application/json
