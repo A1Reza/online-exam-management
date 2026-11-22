@@ -28,7 +28,7 @@ Accept: application/json
 }
 
 
-### Register ADMIN - Forbidden Role
+### Register ADMIN - Invalid Role
 # Expected: 400 Bad Request
 POST http://127.0.0.1:8080/api/auth/register
 Content-Type: application/json
@@ -60,7 +60,6 @@ Accept: application/json
 
 ### Duplicate Username
 # Expected: 409 Conflict
-# Run after successfully registering ali_student
 POST http://127.0.0.1:8080/api/auth/register
 Content-Type: application/json
 Accept: application/json
@@ -72,3 +71,10 @@ Accept: application/json
   "password": "test12345",
   "role": "STUDENT"
 }
+
+
+### Get All Registered Users - ADMIN
+# Expected: 200 OK
+GET http://127.0.0.1:8080/api/admin/users
+Authorization: Basic admin admin
+Accept: application/json
