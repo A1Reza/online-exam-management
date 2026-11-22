@@ -1,6 +1,7 @@
 package com.exammanagement.onlineexam.service;
 
 import com.exammanagement.onlineexam.dto.request.UpdateUserRequest;
+import com.exammanagement.onlineexam.dto.request.UserFilterRequest;
 import com.exammanagement.onlineexam.dto.response.UserResponse;
 import com.exammanagement.onlineexam.entity.Role;
 import com.exammanagement.onlineexam.entity.User;
@@ -23,9 +24,33 @@ public class AdminUserService {
     private final UserMapper userMapper;
 
     @Transactional(readOnly = true)
-    public List<UserResponse> getAllUsers() {
+    public List<UserResponse> getAllUsers(UserFilterRequest filter) {
 
-        return userRepository.findByUsernameNot("admin")
+        if (filter.role() == Role.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Only STUDENT and TEACHER roles can be searched"
+            );
+        }
+
+        List<Role> roles = filter.role() == null
+                ? List.of(Role.STUDENT, Role.TEACHER)
+                : List.of(filter.role());
+
+        String firstName = filter.firstName() == null
+                ? ""
+                : filter.firstName().trim();
+
+        String lastName = filter.lastName() == null
+                ? ""
+                : filter.lastName().trim();
+
+        return userRepository
+                .findByRoleInAndFirstNameContainingIgnoreCaseAndLastNameContainingIgnoreCase(
+                        roles,
+                        firstName,
+                        lastName
+                )
                 .stream()
                 .map(userMapper::toResponse)
                 .toList();

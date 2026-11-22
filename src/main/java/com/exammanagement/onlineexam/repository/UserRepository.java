@@ -1,9 +1,11 @@
 package com.exammanagement.onlineexam.repository;
 
+import com.exammanagement.onlineexam.entity.Role;
 import com.exammanagement.onlineexam.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,5 +16,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByUsername(String username);
 
-    List<User> findByUsernameNot(String username); //This method returns all users except for the specified username.
+    List<User> findByRoleInAndFirstNameContainingIgnoreCaseAndLastNameContainingIgnoreCase(
+            Collection<Role> roles,
+            String firstName,
+            String lastName
+    );
 }

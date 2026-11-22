@@ -1,6 +1,7 @@
 package com.exammanagement.onlineexam.controller;
 
 import com.exammanagement.onlineexam.dto.request.UpdateUserRequest;
+import com.exammanagement.onlineexam.dto.request.UserFilterRequest;
 import com.exammanagement.onlineexam.dto.response.UserResponse;
 import com.exammanagement.onlineexam.service.AdminUserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,6 +11,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,11 +29,36 @@ public class AdminUserController {
 
     private final AdminUserService adminUserService;
 
-    @Operation(summary = "Get all registered users")
+    @Operation(
+            summary = "Get and filter registered users",
+            description = "Search students and teachers by role, first name and last name"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Users retrieved successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid filter"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied"
+            )
+    })
     @GetMapping
-    public List<UserResponse> getAllUsers() {
-
-        return adminUserService.getAllUsers();
+    public List<UserResponse> getAllUsers(
+            @Valid
+            @ParameterObject
+            @ModelAttribute
+            UserFilterRequest filter
+    ) {
+        return adminUserService.getAllUsers(filter);
     }
 
     @Operation(
@@ -39,33 +66,17 @@ public class AdminUserController {
             description = "Approve a user with PENDING status"
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "User approved successfully"
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "Access denied"
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "User not found"
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "User cannot be approved"
-            )
+            @ApiResponse(responseCode = "200", description = "User approved successfully"),
+            @ApiResponse(responseCode = "403", description = "Access denied"),
+            @ApiResponse(responseCode = "404", description = "User not found"),
+            @ApiResponse(responseCode = "409", description = "User cannot be approved")
     })
     @PatchMapping("/{id}/approve")
     public ResponseEntity<UserResponse> approveUser(
-
             @Parameter(description = "User ID", example = "2")
             @PathVariable("id") Long id
     ) {
-
-        UserResponse response = adminUserService.approveUser(id);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(adminUserService.approveUser(id));
     }
 
     @Operation(
@@ -73,33 +84,17 @@ public class AdminUserController {
             description = "Reject a user with PENDING status"
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "User rejected successfully"
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "Access denied"
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "User not found"
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "User cannot be rejected"
-            )
+            @ApiResponse(responseCode = "200", description = "User rejected successfully"),
+            @ApiResponse(responseCode = "403", description = "Access denied"),
+            @ApiResponse(responseCode = "404", description = "User not found"),
+            @ApiResponse(responseCode = "409", description = "User cannot be rejected")
     })
     @PatchMapping("/{id}/reject")
     public ResponseEntity<UserResponse> rejectUser(
-
             @Parameter(description = "User ID", example = "2")
             @PathVariable("id") Long id
     ) {
-
-        UserResponse response = adminUserService.rejectUser(id);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(adminUserService.rejectUser(id));
     }
 
     @Operation(
@@ -107,42 +102,23 @@ public class AdminUserController {
             description = "Update a student's or teacher's information"
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "User updated successfully"
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Invalid request or role"
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "Administrator account cannot be modified"
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "User not found"
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "Username already exists"
-            )
+            @ApiResponse(responseCode = "200", description = "User updated successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request or role"),
+            @ApiResponse(responseCode = "403", description = "Administrator account cannot be modified"),
+            @ApiResponse(responseCode = "404", description = "User not found"),
+            @ApiResponse(responseCode = "409", description = "Username already exists")
     })
     @PutMapping(
             path = "/{id}",
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<UserResponse> updateUser(
-
             @Parameter(description = "User ID", example = "2")
             @PathVariable("id") Long id,
-
             @Valid @RequestBody UpdateUserRequest request
     ) {
-
-        UserResponse response =
-                adminUserService.updateUser(id, request);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                adminUserService.updateUser(id, request)
+        );
     }
 }
