@@ -78,3 +78,11 @@ Accept: application/json
 GET http://127.0.0.1:8080/api/admin/users
 Authorization: Basic admin admin
 Accept: application/json
+
+
+### Approve User - ADMIN
+# Expected: 200 OK
+PATCH http://127.0.0.1:8080/api/admin/users/2/approve
+Authorization: Basic admin admin
+Accept: application/json
+

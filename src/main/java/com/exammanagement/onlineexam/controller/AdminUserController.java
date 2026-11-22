@@ -3,12 +3,14 @@ package com.exammanagement.onlineexam.controller;
 import com.exammanagement.onlineexam.dto.response.UserResponse;
 import com.exammanagement.onlineexam.service.AdminUserService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -28,5 +30,39 @@ public class AdminUserController {
     public List<UserResponse> getAllUsers() {
 
         return adminUserService.getAllUsers();
+    }
+
+    @Operation(
+            summary = "Approve user registration",
+            description = "Approve a user with PENDING status"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "User approved successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "User not found"
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "User cannot be approved"
+            )
+    })
+    @PatchMapping("/{id}/approve")
+    public ResponseEntity<UserResponse> approveUser(
+
+            @Parameter(description = "User ID", example = "2")
+            @PathVariable("id") Long id
+    ) {
+
+        UserResponse response = adminUserService.approveUser(id);
+
+        return ResponseEntity.ok(response);
     }
 }
