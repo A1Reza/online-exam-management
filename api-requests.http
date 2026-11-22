@@ -1,23 +1,74 @@
-
-### Admin without authentication
-# Expected: 401 Unauthorized
-GET http://127.0.0.1:8080/api/admin/users
+### Register STUDENT
+# Expected: 201 Created
+POST http://127.0.0.1:8080/api/auth/register
+Content-Type: application/json
 Accept: application/json
 
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "ali_student",
+  "password": "test12345",
+  "role": "STUDENT"
+}
 
-### Admin with correct credentials
-# Expected: 404 Not Found (Controller not implemented yet)
-GET http://127.0.0.1:8080/api/admin/users
-Authorization: Basic admin admin
+
+### Register TEACHER
+# Expected: 201 Created
+POST http://127.0.0.1:8080/api/auth/register
+Content-Type: application/json
 Accept: application/json
 
+{
+  "firstName": "Reza",
+  "lastName": "Karimi",
+  "username": "reza_teacher",
+  "password": "test12345",
+  "role": "TEACHER"
+}
 
-### ADMIN accessing TEACHER route
-# Expected: 403 Forbidden
-GET http://127.0.0.1:8080/api/teacher/exams
-Authorization: Basic admin admin
+
+### Register ADMIN - Forbidden Role
+# Expected: 400 Bad Request
+POST http://127.0.0.1:8080/api/auth/register
+Content-Type: application/json
 Accept: application/json
 
-### Swagger - Public
-GET http://localhost:8080/v3/api-docs
+{
+  "firstName": "Test",
+  "lastName": "Admin",
+  "username": "test_admin",
+  "password": "test12345",
+  "role": "ADMIN"
+}
+
+
+### Invalid Registration
+# Expected: 400 Bad Request
+POST http://127.0.0.1:8080/api/auth/register
+Content-Type: application/json
 Accept: application/json
+
+{
+  "firstName": "A1",
+  "lastName": "Ahmadi",
+  "username": "INVALID USER",
+  "password": "123",
+  "role": "STUDENT"
+}
+
+
+### Duplicate Username
+# Expected: 409 Conflict
+# Run after successfully registering ali_student
+POST http://127.0.0.1:8080/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "ali_student",
+  "password": "test12345",
+  "role": "STUDENT"
+}
