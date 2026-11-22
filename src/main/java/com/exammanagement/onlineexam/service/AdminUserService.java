@@ -1,5 +1,6 @@
 package com.exammanagement.onlineexam.service;
 
+import com.exammanagement.onlineexam.dto.request.UpdateUserRequest;
 import com.exammanagement.onlineexam.dto.response.UserResponse;
 import com.exammanagement.onlineexam.entity.Role;
 import com.exammanagement.onlineexam.entity.User;
@@ -84,6 +85,52 @@ public class AdminUserService {
         }
 
         user.setStatus(UserStatus.REJECTED);
+
+        User savedUser = userRepository.save(user);
+
+        return userMapper.toResponse(savedUser);
+    }
+
+    @Transactional
+    public UserResponse updateUser(
+            Long userId,
+            UpdateUserRequest request
+    ) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
+
+        if (user.getRole() == Role.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Administrator account cannot be modified"
+            );
+        }
+
+        if (request.role() == Role.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Only STUDENT and TEACHER roles are allowed"
+            );
+        }
+
+        boolean usernameExists = userRepository
+                .findByUsername(request.username())
+                .filter(existingUser ->
+                        !existingUser.getId().equals(userId))
+                .isPresent();
+
+        if (usernameExists) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Username already exists"
+            );
+        }
+
+        userMapper.updateEntity(request, user);
 
         User savedUser = userRepository.save(user);
 

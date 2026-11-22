@@ -1,6 +1,7 @@
 package com.exammanagement.onlineexam.mapper;
 
 import com.exammanagement.onlineexam.dto.request.RegisterUserRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateUserRequest;
 import com.exammanagement.onlineexam.dto.response.UserResponse;
 import com.exammanagement.onlineexam.entity.User;
 import com.exammanagement.onlineexam.entity.UserStatus;
@@ -36,5 +37,16 @@ public class UserMapper {
                 user.getRole(),
                 user.getStatus()
         );
+    }
+
+    public void updateEntity(
+            UpdateUserRequest request,
+            User user
+    ) {
+
+        user.setFirstName(request.firstName());
+        user.setLastName(request.lastName());
+        user.setUsername(request.username());
+        user.setRole(request.role());
     }
 }

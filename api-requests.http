@@ -93,3 +93,49 @@ PATCH http://127.0.0.1:8080/api/admin/users/3/reject
 Authorization: Basic admin admin
 Accept: application/json
 
+
+### Update User - ADMIN
+# Expected: 200 OK
+PUT http://127.0.0.1:8080/api/admin/users/2
+Authorization: Basic admin admin
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "ali_updated",
+  "role": "TEACHER"
+}
+
+
+### Cannot Assign ADMIN Role
+# Expected: 400 Bad Request
+PUT http://127.0.0.1:8080/api/admin/users/2
+Authorization: Basic admin admin
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "ali_updated",
+  "role": "ADMIN"
+}
+
+
+### Invalid Update Request
+# Expected: 400 Bad Request
+PUT http://127.0.0.1:8080/api/admin/users/2
+Authorization: Basic admin admin
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "A1",
+  "lastName": "",
+  "username": "INVALID USER",
+  "role": "STUDENT"
+}
+
+

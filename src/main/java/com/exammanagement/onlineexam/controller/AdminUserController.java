@@ -1,5 +1,6 @@
 package com.exammanagement.onlineexam.controller;
 
+import com.exammanagement.onlineexam.dto.request.UpdateUserRequest;
 import com.exammanagement.onlineexam.dto.response.UserResponse;
 import com.exammanagement.onlineexam.service.AdminUserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -7,6 +8,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -96,6 +98,50 @@ public class AdminUserController {
     ) {
 
         UserResponse response = adminUserService.rejectUser(id);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "Update user information and role",
+            description = "Update a student's or teacher's information"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "User updated successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request or role"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Administrator account cannot be modified"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "User not found"
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Username already exists"
+            )
+    })
+    @PutMapping(
+            path = "/{id}",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<UserResponse> updateUser(
+
+            @Parameter(description = "User ID", example = "2")
+            @PathVariable("id") Long id,
+
+            @Valid @RequestBody UpdateUserRequest request
+    ) {
+
+        UserResponse response =
+                adminUserService.updateUser(id, request);
 
         return ResponseEntity.ok(response);
     }
