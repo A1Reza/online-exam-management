@@ -65,4 +65,38 @@ public class AdminUserController {
 
         return ResponseEntity.ok(response);
     }
+
+    @Operation(
+            summary = "Reject user registration",
+            description = "Reject a user with PENDING status"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "User rejected successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "User not found"
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "User cannot be rejected"
+            )
+    })
+    @PatchMapping("/{id}/reject")
+    public ResponseEntity<UserResponse> rejectUser(
+
+            @Parameter(description = "User ID", example = "2")
+            @PathVariable("id") Long id
+    ) {
+
+        UserResponse response = adminUserService.rejectUser(id);
+
+        return ResponseEntity.ok(response);
+    }
 }

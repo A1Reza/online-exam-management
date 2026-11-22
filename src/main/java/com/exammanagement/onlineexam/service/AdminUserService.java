@@ -59,4 +59,34 @@ public class AdminUserService {
 
         return userMapper.toResponse(savedUser);
     }
+
+    @Transactional
+    public UserResponse rejectUser(Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
+
+        if (user.getRole() == Role.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Administrator account cannot be modified"
+            );
+        }
+
+        if (user.getStatus() != UserStatus.PENDING) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only PENDING users can be rejected"
+            );
+        }
+
+        user.setStatus(UserStatus.REJECTED);
+
+        User savedUser = userRepository.save(user);
+
+        return userMapper.toResponse(savedUser);
+    }
 }
