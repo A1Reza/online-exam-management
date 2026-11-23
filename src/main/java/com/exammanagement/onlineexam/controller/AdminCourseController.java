@@ -174,4 +174,46 @@ public class AdminCourseController {
 
         return ResponseEntity.ok(response);
     }
+
+    @Operation(
+            summary = "Delete a course",
+            description = "Delete an existing course by its ID"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Course deleted successfully",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course not found",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteCourse(
+
+            @Parameter(description = "Course ID", example = "1")
+            @PathVariable("id") Long id
+    ) {
+
+        courseService.deleteCourse(id);
+
+        return ResponseEntity.noContent().build();
+    }
 }

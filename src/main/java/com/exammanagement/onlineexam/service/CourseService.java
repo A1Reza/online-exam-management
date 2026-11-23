@@ -70,6 +70,18 @@ public class CourseService {
         return courseMapper.toResponse(savedCourse);
     }
 
+    @Transactional
+    public void deleteCourse(Long courseId) {
+
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found"
+                ));
+
+        courseRepository.delete(course);
+    }
+
     private void validateCourseDates(
             LocalDate startDate,
             LocalDate endDate

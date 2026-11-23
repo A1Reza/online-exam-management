@@ -326,6 +326,14 @@ Accept: application/json
 }
 
 
+### Delete Course - ADMIN
+# Expected: 204 No Content
+DELETE http://127.0.0.1:8080/api/admin/courses/33
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+
 
 
 
