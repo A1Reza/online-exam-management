@@ -1,10 +1,12 @@
 package com.exammanagement.onlineexam.controller;
 
 import com.exammanagement.onlineexam.dto.request.CreateCourseRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateCourseRequest;
 import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
 import com.exammanagement.onlineexam.dto.response.CourseResponse;
 import com.exammanagement.onlineexam.service.CourseService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -86,7 +88,7 @@ public class AdminCourseController {
                     responseCode = "200",
                     description = "Courses retrieved successfully",
                     content = @Content(
-                            array = @ArraySchema( //@ArraySchema specifies that the response contains an array of CourseResponse.
+                            array = @ArraySchema(
                                     schema = @Schema(
                                             implementation = CourseResponse.class
                                     )
@@ -110,5 +112,66 @@ public class AdminCourseController {
         List<CourseResponse> courses = courseService.getAllCourses();
 
         return ResponseEntity.ok(courses);
+    }
+
+    @Operation(
+            summary = "Update course information",
+            description = "Update course title, start date and end date"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Course updated successfully",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = CourseResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid course data",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course not found",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @PutMapping(
+            path = "/{id}",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<CourseResponse> updateCourse(
+
+            @Parameter(description = "Course ID", example = "1")
+            @PathVariable("id") Long id,
+
+            @Valid @RequestBody UpdateCourseRequest request
+    ) {
+
+        CourseResponse response =
+                courseService.updateCourse(id, request);
+
+        return ResponseEntity.ok(response);
     }
 }

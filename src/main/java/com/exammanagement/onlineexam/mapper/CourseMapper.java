@@ -1,6 +1,7 @@
 package com.exammanagement.onlineexam.mapper;
 
 import com.exammanagement.onlineexam.dto.request.CreateCourseRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateCourseRequest;
 import com.exammanagement.onlineexam.dto.response.CourseResponse;
 import com.exammanagement.onlineexam.entity.Course;
 import org.springframework.stereotype.Component;
@@ -32,5 +33,15 @@ public class CourseMapper {
                 course.getEndDate(),
                 teacherId
         );
+    }
+
+    public void updateEntity(
+            UpdateCourseRequest request,
+            Course course
+    ) {
+
+        course.setTitle(request.title().trim());
+        course.setStartDate(request.startDate());
+        course.setEndDate(request.endDate());
     }
 }

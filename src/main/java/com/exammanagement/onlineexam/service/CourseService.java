@@ -1,6 +1,7 @@
 package com.exammanagement.onlineexam.service;
 
 import com.exammanagement.onlineexam.dto.request.CreateCourseRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateCourseRequest;
 import com.exammanagement.onlineexam.dto.response.CourseResponse;
 import com.exammanagement.onlineexam.entity.Course;
 import com.exammanagement.onlineexam.mapper.CourseMapper;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -23,12 +25,10 @@ public class CourseService {
     @Transactional
     public CourseResponse createCourse(CreateCourseRequest request) {
 
-        if (request.startDate().isAfter(request.endDate())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Start date must not be after end date"
-            );
-        }
+        validateCourseDates(
+                request.startDate(),
+                request.endDate()
+        );
 
         Course course = courseMapper.toEntity(request);
 
@@ -37,7 +37,6 @@ public class CourseService {
         return courseMapper.toResponse(savedCourse);
     }
 
-    //This approach is compatible with Spring's transaction management and ensures that data transformation does not depend on the `EntityManager` remaining open within the controller.
     @Transactional(readOnly = true)
     public List<CourseResponse> getAllCourses() {
 
@@ -45,5 +44,42 @@ public class CourseService {
                 .stream()
                 .map(courseMapper::toResponse)
                 .toList();
+    }
+
+    @Transactional
+    public CourseResponse updateCourse(
+            Long courseId,
+            UpdateCourseRequest request
+    ) {
+
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found"
+                ));
+
+        validateCourseDates(
+                request.startDate(),
+                request.endDate()
+        );
+
+        courseMapper.updateEntity(request, course);
+
+        Course savedCourse = courseRepository.save(course);
+
+        return courseMapper.toResponse(savedCourse);
+    }
+
+    private void validateCourseDates(
+            LocalDate startDate,
+            LocalDate endDate
+    ) {
+
+        if (startDate.isAfter(endDate)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Start date must not be after end date"
+            );
+        }
     }
 }

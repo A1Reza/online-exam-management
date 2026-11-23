@@ -270,4 +270,63 @@ Authorization: Basic admin {{adminPassword}}
 Accept: application/json
 
 
+### Update Course - ADMIN
+# Expected: 200 OK
+PUT http://127.0.0.1:8080/api/admin/courses/1
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java and Spring Boot",
+  "startDate": "2026-12-05",
+  "endDate": "2027-04-01"
+}
+
+
+### Update Course - Invalid Dates
+# Expected: 400 Bad Request
+PUT http://127.0.0.1:8080/api/admin/courses/1
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java",
+  "startDate": "2027-06-01",
+  "endDate": "2027-01-01"
+}
+
+
+### Update Course - Invalid Title
+# Expected: 400 Bad Request
+PUT http://127.0.0.1:8080/api/admin/courses/1
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "",
+  "startDate": "2026-12-01",
+  "endDate": "2027-03-01"
+}
+
+
+### Update Course - Not Found
+# Expected: 404 Not Found
+PUT http://127.0.0.1:8080/api/admin/courses/999999
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java",
+  "startDate": "2026-12-01",
+  "endDate": "2027-03-01"
+}
+
+
+
+
+
 
