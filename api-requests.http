@@ -333,6 +333,57 @@ Authorization: Basic admin {{adminPassword}}
 Accept: application/json
 
 
+### Assign Teacher To Course
+# Expected: 200 OK
+# Course must have no teacher
+# User ID 3 must be an APPROVED TEACHER
+PATCH http://127.0.0.1:8080/api/admin/courses/1/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": 3
+}
+
+
+### Assign Teacher Again
+# Expected: 409 Conflict
+# Run after successful assignment
+PATCH http://127.0.0.1:8080/api/admin/courses/1/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": 3
+}
+
+
+### Invalid Teacher ID
+# Expected: 400 Bad Request
+PATCH http://127.0.0.1:8080/api/admin/courses/1/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": -1
+}
+
+
+### Course Not Found
+# Expected: 404 Not Found
+PATCH http://127.0.0.1:8080/api/admin/courses/999999/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": 3
+}
+
+
 
 
 

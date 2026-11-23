@@ -1,5 +1,6 @@
 package com.exammanagement.onlineexam.controller;
 
+import com.exammanagement.onlineexam.dto.request.AssignTeacherRequest;
 import com.exammanagement.onlineexam.dto.request.CreateCourseRequest;
 import com.exammanagement.onlineexam.dto.request.UpdateCourseRequest;
 import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
@@ -215,5 +216,60 @@ public class AdminCourseController {
         courseService.deleteCourse(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "Assign a teacher to a course",
+            description = "Assign an approved teacher to a course without a teacher"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Teacher assigned successfully",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = CourseResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid teacher ID or role"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course or teacher not found"
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Course already has a teacher or teacher is not approved"
+            )
+    })
+    @PatchMapping(
+            path = "/{id}/teacher",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<CourseResponse> assignTeacher(
+
+            @Parameter(description = "Course ID", example = "1")
+            @PathVariable("id") Long id,
+
+            @Valid @RequestBody AssignTeacherRequest request
+    ) {
+
+        CourseResponse response =
+                courseService.assignTeacher(id, request);
+
+        return ResponseEntity.ok(response);
     }
 }

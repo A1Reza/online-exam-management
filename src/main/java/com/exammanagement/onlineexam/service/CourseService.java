@@ -1,11 +1,16 @@
 package com.exammanagement.onlineexam.service;
 
+import com.exammanagement.onlineexam.dto.request.AssignTeacherRequest;
 import com.exammanagement.onlineexam.dto.request.CreateCourseRequest;
 import com.exammanagement.onlineexam.dto.request.UpdateCourseRequest;
 import com.exammanagement.onlineexam.dto.response.CourseResponse;
 import com.exammanagement.onlineexam.entity.Course;
+import com.exammanagement.onlineexam.entity.Role;
+import com.exammanagement.onlineexam.entity.User;
+import com.exammanagement.onlineexam.entity.UserStatus;
 import com.exammanagement.onlineexam.mapper.CourseMapper;
 import com.exammanagement.onlineexam.repository.CourseRepository;
+import com.exammanagement.onlineexam.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,6 +25,7 @@ import java.util.List;
 public class CourseService {
 
     private final CourseRepository courseRepository;
+    private final UserRepository userRepository;
     private final CourseMapper courseMapper;
 
     @Transactional
@@ -80,6 +86,52 @@ public class CourseService {
                 ));
 
         courseRepository.delete(course);
+    }
+
+    @Transactional
+    public CourseResponse assignTeacher(
+            Long courseId,
+            AssignTeacherRequest request
+    ) {
+
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found"
+                ));
+
+        if (course.getTeacher() != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Course already has a teacher"
+            );
+        }
+
+        User teacher = userRepository.findById(request.teacherId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Teacher not found"
+                ));
+
+        if (teacher.getRole() != Role.TEACHER) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "User must have TEACHER role"
+            );
+        }
+
+        if (teacher.getStatus() != UserStatus.APPROVED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Teacher must be approved"
+            );
+        }
+
+        course.setTeacher(teacher);
+
+        Course savedCourse = courseRepository.save(course);
+
+        return courseMapper.toResponse(savedCourse);
     }
 
     private void validateCourseDates(
