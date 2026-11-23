@@ -384,6 +384,55 @@ Accept: application/json
 }
 
 
+### Enroll Student In Course
+# Expected: 201 Created
+POST http://127.0.0.1:8080/api/admin/courses/1/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": 2
+}
+
+
+### Duplicate Enrollment
+# Expected: 409 Conflict
+# Run after successful enrollment
+POST http://127.0.0.1:8080/api/admin/courses/1/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": 2
+}
+
+
+### Invalid Student ID
+# Expected: 400 Bad Request
+POST http://127.0.0.1:8080/api/admin/courses/1/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": -1
+}
+
+
+### Course Not Found
+# Expected: 404 Not Found
+POST http://127.0.0.1:8080/api/admin/courses/999999/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": 2
+}
+
+
 
 
 

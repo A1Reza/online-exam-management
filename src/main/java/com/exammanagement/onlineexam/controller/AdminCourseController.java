@@ -2,8 +2,10 @@ package com.exammanagement.onlineexam.controller;
 
 import com.exammanagement.onlineexam.dto.request.AssignTeacherRequest;
 import com.exammanagement.onlineexam.dto.request.CreateCourseRequest;
+import com.exammanagement.onlineexam.dto.request.EnrollStudentRequest;
 import com.exammanagement.onlineexam.dto.request.UpdateCourseRequest;
 import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
+import com.exammanagement.onlineexam.dto.response.CourseEnrollmentResponse;
 import com.exammanagement.onlineexam.dto.response.CourseResponse;
 import com.exammanagement.onlineexam.service.CourseService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -110,9 +112,9 @@ public class AdminCourseController {
     @GetMapping
     public ResponseEntity<List<CourseResponse>> getAllCourses() {
 
-        List<CourseResponse> courses = courseService.getAllCourses();
-
-        return ResponseEntity.ok(courses);
+        return ResponseEntity.ok(
+                courseService.getAllCourses()
+        );
     }
 
     @Operation(
@@ -163,17 +165,14 @@ public class AdminCourseController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<CourseResponse> updateCourse(
-
             @Parameter(description = "Course ID", example = "1")
             @PathVariable("id") Long id,
-
             @Valid @RequestBody UpdateCourseRequest request
     ) {
 
-        CourseResponse response =
-                courseService.updateCourse(id, request);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                courseService.updateCourse(id, request)
+        );
     }
 
     @Operation(
@@ -208,7 +207,6 @@ public class AdminCourseController {
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCourse(
-
             @Parameter(description = "Course ID", example = "1")
             @PathVariable("id") Long id
     ) {
@@ -223,18 +221,50 @@ public class AdminCourseController {
             description = "Assign an approved teacher to a course without a teacher"
     )
     @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Teacher assigned successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid teacher ID or role"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "403", description = "Access denied"),
+            @ApiResponse(responseCode = "404", description = "Course or teacher not found"),
+            @ApiResponse(responseCode = "409", description = "Course already has a teacher or teacher is not approved")
+    })
+    @PatchMapping(
+            path = "/{id}/teacher",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<CourseResponse> assignTeacher(
+            @Parameter(description = "Course ID", example = "1")
+            @PathVariable("id") Long id,
+            @Valid @RequestBody AssignTeacherRequest request
+    ) {
+
+        return ResponseEntity.ok(
+                courseService.assignTeacher(id, request)
+        );
+    }
+
+    @Operation(
+            summary = "Enroll a student in a course",
+            description = "Add an approved student to a course"
+    )
+    @ApiResponses({
             @ApiResponse(
-                    responseCode = "200",
-                    description = "Teacher assigned successfully",
+                    responseCode = "201",
+                    description = "Student enrolled successfully",
                     content = @Content(
                             schema = @Schema(
-                                    implementation = CourseResponse.class
+                                    implementation = CourseEnrollmentResponse.class
                             )
                     )
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Invalid teacher ID or role"
+                    description = "Invalid student ID or role",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -248,28 +278,38 @@ public class AdminCourseController {
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Course or teacher not found"
+                    description = "Course or student not found",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
             ),
             @ApiResponse(
                     responseCode = "409",
-                    description = "Course already has a teacher or teacher is not approved"
+                    description = "Student not approved or already enrolled",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
             )
     })
-    @PatchMapping(
-            path = "/{id}/teacher",
+    @PostMapping(
+            path = "/{id}/students",
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
-    public ResponseEntity<CourseResponse> assignTeacher(
-
+    public ResponseEntity<CourseEnrollmentResponse> enrollStudent(
             @Parameter(description = "Course ID", example = "1")
             @PathVariable("id") Long id,
-
-            @Valid @RequestBody AssignTeacherRequest request
+            @Valid @RequestBody EnrollStudentRequest request
     ) {
 
-        CourseResponse response =
-                courseService.assignTeacher(id, request);
+        CourseEnrollmentResponse response =
+                courseService.enrollStudent(id, request);
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 }

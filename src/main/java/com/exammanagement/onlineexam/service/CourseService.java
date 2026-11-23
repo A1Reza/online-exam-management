@@ -2,13 +2,18 @@ package com.exammanagement.onlineexam.service;
 
 import com.exammanagement.onlineexam.dto.request.AssignTeacherRequest;
 import com.exammanagement.onlineexam.dto.request.CreateCourseRequest;
+import com.exammanagement.onlineexam.dto.request.EnrollStudentRequest;
 import com.exammanagement.onlineexam.dto.request.UpdateCourseRequest;
+import com.exammanagement.onlineexam.dto.response.CourseEnrollmentResponse;
 import com.exammanagement.onlineexam.dto.response.CourseResponse;
 import com.exammanagement.onlineexam.entity.Course;
+import com.exammanagement.onlineexam.entity.CourseEnrollment;
 import com.exammanagement.onlineexam.entity.Role;
 import com.exammanagement.onlineexam.entity.User;
 import com.exammanagement.onlineexam.entity.UserStatus;
+import com.exammanagement.onlineexam.mapper.CourseEnrollmentMapper;
 import com.exammanagement.onlineexam.mapper.CourseMapper;
+import com.exammanagement.onlineexam.repository.CourseEnrollmentRepository;
 import com.exammanagement.onlineexam.repository.CourseRepository;
 import com.exammanagement.onlineexam.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +31,9 @@ public class CourseService {
 
     private final CourseRepository courseRepository;
     private final UserRepository userRepository;
+    private final CourseEnrollmentRepository enrollmentRepository;
     private final CourseMapper courseMapper;
+    private final CourseEnrollmentMapper enrollmentMapper;
 
     @Transactional
     public CourseResponse createCourse(CreateCourseRequest request) {
@@ -85,6 +92,8 @@ public class CourseService {
                         "Course not found"
                 ));
 
+        enrollmentRepository.deleteByCourse_Id(courseId);
+
         courseRepository.delete(course);
     }
 
@@ -132,6 +141,57 @@ public class CourseService {
         Course savedCourse = courseRepository.save(course);
 
         return courseMapper.toResponse(savedCourse);
+    }
+
+    @Transactional
+    public CourseEnrollmentResponse enrollStudent(
+            Long courseId,
+            EnrollStudentRequest request
+    ) {
+
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found"
+                ));
+
+        User student = userRepository.findById(request.studentId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Student not found"
+                ));
+
+        if (student.getRole() != Role.STUDENT) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "User must have STUDENT role"
+            );
+        }
+
+        if (student.getStatus() != UserStatus.APPROVED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Student must be approved"
+            );
+        }
+
+        if (enrollmentRepository.existsByCourse_IdAndStudent_Id(
+                courseId,
+                student.getId()
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Student is already enrolled in this course"
+            );
+        }
+
+        CourseEnrollment enrollment =
+                enrollmentMapper.toEntity(course, student);
+
+        CourseEnrollment savedEnrollment =
+                enrollmentRepository.save(enrollment);
+
+        return enrollmentMapper.toResponse(savedEnrollment);
     }
 
     private void validateCourseDates(
