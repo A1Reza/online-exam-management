@@ -1,0 +1,48 @@
+# List Students Enrolled In Course
+# Select environment: local
+# Run requests individually, NOT all at once.
+# All requests are read-only.
+
+### Get Course Students - Success
+# Expected: 200 OK
+# Course must exist and contain enrolled students.
+GET {{baseUrl}}/api/admin/courses/{{listCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Get Students From Empty Course
+# Expected: 200 OK with []
+# Course must exist but have no enrolled students.
+GET {{baseUrl}}/api/admin/courses/{{emptyCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Get Students - Course Not Found
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/admin/courses/{{missingId}}/students
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Get Students - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/admin/courses/{{listCourseId}}/students
+Accept: application/json
+
+
+### Get Students - TEACHER Access Denied
+# Expected: 403 Forbidden
+# Teacher must be APPROVED.
+GET {{baseUrl}}/api/admin/courses/{{listCourseId}}/students
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Get Students - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student must be APPROVED.
+GET {{baseUrl}}/api/admin/courses/{{listCourseId}}/students
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json

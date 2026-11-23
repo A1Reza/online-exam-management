@@ -6,6 +6,7 @@ import com.exammanagement.onlineexam.dto.request.EnrollStudentRequest;
 import com.exammanagement.onlineexam.dto.request.UpdateCourseRequest;
 import com.exammanagement.onlineexam.dto.response.CourseEnrollmentResponse;
 import com.exammanagement.onlineexam.dto.response.CourseResponse;
+import com.exammanagement.onlineexam.dto.response.UserResponse;
 import com.exammanagement.onlineexam.entity.Course;
 import com.exammanagement.onlineexam.entity.CourseEnrollment;
 import com.exammanagement.onlineexam.entity.Role;
@@ -13,6 +14,7 @@ import com.exammanagement.onlineexam.entity.User;
 import com.exammanagement.onlineexam.entity.UserStatus;
 import com.exammanagement.onlineexam.mapper.CourseEnrollmentMapper;
 import com.exammanagement.onlineexam.mapper.CourseMapper;
+import com.exammanagement.onlineexam.mapper.UserMapper;
 import com.exammanagement.onlineexam.repository.CourseEnrollmentRepository;
 import com.exammanagement.onlineexam.repository.CourseRepository;
 import com.exammanagement.onlineexam.repository.UserRepository;
@@ -32,8 +34,10 @@ public class CourseService {
     private final CourseRepository courseRepository;
     private final UserRepository userRepository;
     private final CourseEnrollmentRepository enrollmentRepository;
+
     private final CourseMapper courseMapper;
     private final CourseEnrollmentMapper enrollmentMapper;
+    private final UserMapper userMapper;
 
     @Transactional
     public CourseResponse createCourse(CreateCourseRequest request) {
@@ -217,6 +221,23 @@ public class CourseService {
                 ));
 
         enrollmentRepository.delete(enrollment);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserResponse> getCourseStudents(Long courseId) {
+
+        if (!courseRepository.existsById(courseId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Course not found"
+            );
+        }
+
+        return enrollmentRepository.findAllByCourse_IdOrderByIdAsc(courseId)
+                .stream()
+                .map(CourseEnrollment::getStudent)
+                .map(userMapper::toResponse)
+                .toList();
     }
 
     private void validateCourseDates(

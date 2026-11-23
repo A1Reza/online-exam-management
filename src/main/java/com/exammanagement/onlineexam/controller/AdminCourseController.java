@@ -7,6 +7,7 @@ import com.exammanagement.onlineexam.dto.request.UpdateCourseRequest;
 import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
 import com.exammanagement.onlineexam.dto.response.CourseEnrollmentResponse;
 import com.exammanagement.onlineexam.dto.response.CourseResponse;
+import com.exammanagement.onlineexam.dto.response.UserResponse;
 import com.exammanagement.onlineexam.service.CourseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -167,7 +168,6 @@ public class AdminCourseController {
     public ResponseEntity<CourseResponse> updateCourse(
             @Parameter(description = "Course ID", example = "1")
             @PathVariable("id") Long id,
-
             @Valid @RequestBody UpdateCourseRequest request
     ) {
 
@@ -254,7 +254,6 @@ public class AdminCourseController {
     public ResponseEntity<CourseResponse> assignTeacher(
             @Parameter(description = "Course ID", example = "1")
             @PathVariable("id") Long id,
-
             @Valid @RequestBody AssignTeacherRequest request
     ) {
 
@@ -322,7 +321,6 @@ public class AdminCourseController {
     public ResponseEntity<CourseEnrollmentResponse> enrollStudent(
             @Parameter(description = "Course ID", example = "1")
             @PathVariable("id") Long id,
-
             @Valid @RequestBody EnrollStudentRequest request
     ) {
 
@@ -336,12 +334,12 @@ public class AdminCourseController {
 
     @Operation(
             summary = "Remove a student from a course",
-            description = "Remove only the enrollment without deleting the student or course"
+            description = "Remove the enrollment without deleting the student or course"
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "204",
-                    description = "Student removed from course successfully",
+                    description = "Student removed successfully",
                     content = @Content
             ),
             @ApiResponse(
@@ -368,7 +366,6 @@ public class AdminCourseController {
     public ResponseEntity<Void> removeStudent(
             @Parameter(description = "Course ID", example = "1")
             @PathVariable("courseId") Long courseId,
-
             @Parameter(description = "Student ID", example = "2")
             @PathVariable("studentId") Long studentId
     ) {
@@ -376,5 +373,52 @@ public class AdminCourseController {
         courseService.removeStudent(courseId, studentId);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "Get students enrolled in a course",
+            description = "Retrieve all students enrolled in the specified course"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Course students retrieved successfully",
+                    content = @Content(
+                            array = @ArraySchema(
+                                    schema = @Schema(
+                                            implementation = UserResponse.class
+                                    )
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course not found",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @GetMapping("/{courseId}/students")
+    public ResponseEntity<List<UserResponse>> getCourseStudents(
+            @Parameter(description = "Course ID", example = "1")
+            @PathVariable("courseId") Long courseId
+    ) {
+
+        return ResponseEntity.ok(
+                courseService.getCourseStudents(courseId)
+        );
     }
 }
