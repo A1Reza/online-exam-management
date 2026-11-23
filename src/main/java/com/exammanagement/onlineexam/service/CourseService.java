@@ -194,6 +194,31 @@ public class CourseService {
         return enrollmentMapper.toResponse(savedEnrollment);
     }
 
+    @Transactional
+    public void removeStudent(
+            Long courseId,
+            Long studentId
+    ) {
+
+        if (!courseRepository.existsById(courseId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Course not found"
+            );
+        }
+
+        CourseEnrollment enrollment =
+                enrollmentRepository.findByCourse_IdAndStudent_Id(
+                        courseId,
+                        studentId
+                ).orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Student is not enrolled in this course"
+                ));
+
+        enrollmentRepository.delete(enrollment);
+    }
+
     private void validateCourseDates(
             LocalDate startDate,
             LocalDate endDate

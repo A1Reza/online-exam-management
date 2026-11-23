@@ -1,0 +1,66 @@
+
+# Remove Student From Course
+# Select environment: local
+# Run requests individually, NOT all at once.
+# Only the enrollment is deleted.
+# Student account and course remain unchanged.
+
+### Remove Student From Course - Success
+# Expected: 204 No Content
+# The student must already be enrolled in this course.
+DELETE {{baseUrl}}/api/admin/courses/{{removeCourseId}}/students/{{removeStudentId}}
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Remove Same Student Again
+# Expected: 404 Not Found
+# Run after successful removal.
+DELETE {{baseUrl}}/api/admin/courses/{{removeCourseId}}/students/{{removeStudentId}}
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Student Not Enrolled In Course
+# Expected: 404 Not Found
+# anotherStudentId must NOT be enrolled in removeCourseId.
+DELETE {{baseUrl}}/api/admin/courses/{{removeCourseId}}/students/{{anotherStudentId}}
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Course Not Found
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/admin/courses/{{missingId}}/students/{{removeStudentId}}
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Student Not Found
+# Expected: 404 Not Found
+# The course must exist.
+DELETE {{baseUrl}}/api/admin/courses/{{removeCourseId}}/students/{{missingId}}
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Remove Student - No Authentication
+# Expected: 401 Unauthorized
+DELETE {{baseUrl}}/api/admin/courses/{{removeCourseId}}/students/{{removeStudentId}}
+Accept: application/json
+
+
+### Remove Student - TEACHER Access Denied
+# Expected: 403 Forbidden
+# Teacher must be APPROVED.
+DELETE {{baseUrl}}/api/admin/courses/{{removeCourseId}}/students/{{removeStudentId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Remove Student - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student must be APPROVED.
+DELETE {{baseUrl}}/api/admin/courses/{{removeCourseId}}/students/{{removeStudentId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json

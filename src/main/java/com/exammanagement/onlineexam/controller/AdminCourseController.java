@@ -167,6 +167,7 @@ public class AdminCourseController {
     public ResponseEntity<CourseResponse> updateCourse(
             @Parameter(description = "Course ID", example = "1")
             @PathVariable("id") Long id,
+
             @Valid @RequestBody UpdateCourseRequest request
     ) {
 
@@ -221,12 +222,30 @@ public class AdminCourseController {
             description = "Assign an approved teacher to a course without a teacher"
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Teacher assigned successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid teacher ID or role"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Course or teacher not found"),
-            @ApiResponse(responseCode = "409", description = "Course already has a teacher or teacher is not approved")
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Teacher assigned successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid teacher ID or role"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course or teacher not found"
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Course already has a teacher or teacher is not approved"
+            )
     })
     @PatchMapping(
             path = "/{id}/teacher",
@@ -235,6 +254,7 @@ public class AdminCourseController {
     public ResponseEntity<CourseResponse> assignTeacher(
             @Parameter(description = "Course ID", example = "1")
             @PathVariable("id") Long id,
+
             @Valid @RequestBody AssignTeacherRequest request
     ) {
 
@@ -302,6 +322,7 @@ public class AdminCourseController {
     public ResponseEntity<CourseEnrollmentResponse> enrollStudent(
             @Parameter(description = "Course ID", example = "1")
             @PathVariable("id") Long id,
+
             @Valid @RequestBody EnrollStudentRequest request
     ) {
 
@@ -311,5 +332,49 @@ public class AdminCourseController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @Operation(
+            summary = "Remove a student from a course",
+            description = "Remove only the enrollment without deleting the student or course"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Student removed from course successfully",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course or enrollment not found",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @DeleteMapping("/{courseId}/students/{studentId}")
+    public ResponseEntity<Void> removeStudent(
+            @Parameter(description = "Course ID", example = "1")
+            @PathVariable("courseId") Long courseId,
+
+            @Parameter(description = "Student ID", example = "2")
+            @PathVariable("studentId") Long studentId
+    ) {
+
+        courseService.removeStudent(courseId, studentId);
+
+        return ResponseEntity.noContent().build();
     }
 }
