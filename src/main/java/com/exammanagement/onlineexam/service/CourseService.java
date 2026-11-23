@@ -148,6 +148,56 @@ public class CourseService {
     }
 
     @Transactional
+    public CourseResponse changeTeacher(
+            Long courseId,
+            AssignTeacherRequest request
+    ) {
+
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found"
+                ));
+
+        if (course.getTeacher() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Course has no assigned teacher"
+            );
+        }
+
+        User newTeacher = userRepository.findById(request.teacherId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Teacher not found"
+                ));
+
+        if (newTeacher.getRole() != Role.TEACHER) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "User must have TEACHER role"
+            );
+        }
+
+        if (newTeacher.getStatus() != UserStatus.APPROVED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Teacher must be approved"
+            );
+        }
+
+        if (course.getTeacher().getId().equals(newTeacher.getId())) {
+            return courseMapper.toResponse(course);
+        }
+
+        course.setTeacher(newTeacher);
+
+        Course savedCourse = courseRepository.save(course);
+
+        return courseMapper.toResponse(savedCourse);
+    }
+
+    @Transactional
     public CourseEnrollmentResponse enrollStudent(
             Long courseId,
             EnrollStudentRequest request

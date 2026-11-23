@@ -263,6 +263,73 @@ public class AdminCourseController {
     }
 
     @Operation(
+            summary = "Change the teacher of a course",
+            description = "Replace the current teacher with another approved teacher"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Course teacher updated successfully",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = CourseResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid teacher ID or role",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course or teacher not found",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Course has no teacher or new teacher is not approved",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @PutMapping(
+            path = "/{id}/teacher",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<CourseResponse> changeTeacher(
+            @Parameter(description = "Course ID", example = "1")
+            @PathVariable("id") Long id,
+            @Valid @RequestBody AssignTeacherRequest request
+    ) {
+
+        return ResponseEntity.ok(
+                courseService.changeTeacher(id, request)
+        );
+    }
+
+    @Operation(
             summary = "Enroll a student in a course",
             description = "Add an approved student to a course"
     )

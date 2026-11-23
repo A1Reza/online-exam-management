@@ -1,0 +1,160 @@
+# Change Course Teacher
+# Select environment: local
+# Run requests individually, NOT all at once.
+#
+# changeTeacherCourseId: an existing course with a teacher
+# replacementTeacherId: another APPROVED TEACHER
+# noTeacherCourseId: an existing course without a teacher
+# nonTeacherUserId: an existing STUDENT user
+# unapprovedTeacherId: a PENDING or REJECTED TEACHER
+
+### Change Course Teacher - Success
+# Expected: 200 OK
+PUT {{baseUrl}}/api/admin/courses/{{changeTeacherCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{replacementTeacherId}}
+}
+
+
+### Change Course Teacher - Same Teacher Again
+# Expected: 200 OK
+# Run after the successful request above.
+PUT {{baseUrl}}/api/admin/courses/{{changeTeacherCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{replacementTeacherId}}
+}
+
+
+### Change Teacher - Course Has No Teacher
+# Expected: 409 Conflict
+PUT {{baseUrl}}/api/admin/courses/{{noTeacherCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{replacementTeacherId}}
+}
+
+
+### Change Teacher - Course Not Found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/admin/courses/{{missingId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{replacementTeacherId}}
+}
+
+
+### Change Teacher - Teacher Not Found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/admin/courses/{{changeTeacherCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{missingId}}
+}
+
+
+### Change Teacher - User Has STUDENT Role
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/courses/{{changeTeacherCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{nonTeacherUserId}}
+}
+
+
+### Change Teacher - Teacher Not Approved
+# Expected: 409 Conflict
+PUT {{baseUrl}}/api/admin/courses/{{changeTeacherCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{unapprovedTeacherId}}
+}
+
+
+### Change Teacher - Negative Teacher ID
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/courses/{{changeTeacherCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": -1
+}
+
+
+### Change Teacher - Missing Teacher ID
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/courses/{{changeTeacherCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### Change Teacher - No Authentication
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/admin/courses/{{changeTeacherCourseId}}/teacher
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{replacementTeacherId}}
+}
+
+
+### Change Teacher - TEACHER Access Denied
+# Expected: 403 Forbidden
+# Authenticated teacher must be APPROVED.
+PUT {{baseUrl}}/api/admin/courses/{{changeTeacherCourseId}}/teacher
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{replacementTeacherId}}
+}
+
+
+### Change Teacher - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Authenticated student must be APPROVED.
+PUT {{baseUrl}}/api/admin/courses/{{changeTeacherCourseId}}/teacher
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{replacementTeacherId}}
+}
+
+
+### Verify Course Teacher After Update
+# Expected: 200 OK
+# Check teacherId in the returned course.
+GET {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
