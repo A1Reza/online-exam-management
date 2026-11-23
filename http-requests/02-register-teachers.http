@@ -1,48 +1,135 @@
-# Register TEACHERS (3 sample users)
-# Public endpoint. Teachers are PENDING until admin approves them.
-# Select the local environment in IntelliJ before running.
+# ==========================================
+# Register TEACHERS (8 Users)
+# ==========================================
+# Public endpoint.
+# Teachers remain PENDING until admin approval.
+# Select the local environment in IntelliJ.
 # Run requests individually, NOT all at once.
 
-### Register TEACHER 1: Reza Karimi
-# Expected: 201 Created (first time); 409 if username already exists
+
+### Register TEACHER 1: Ali Noori
+# Expected: 201 Created / 409 Conflict
+
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Reza",
-  "lastName": "Karimi",
-  "username": "reza_teacher_01",
+  "firstName": "Ali",
+  "lastName": "Noori",
+  "username": "ali_teacher_01",
   "password": "test12345",
   "role": "TEACHER"
 }
 
 
-### Register TEACHER 2: Maryam Ahmadi
-# Expected: 201 Created (first time); 409 if username already exists
+### Register TEACHER 2: Ali Najafi
+# Expected: 201 Created / 409 Conflict
+
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Maryam",
-  "lastName": "Ahmadi",
-  "username": "maryam_teacher_02",
+  "firstName": "Ali",
+  "lastName": "Najafi",
+  "username": "ali_teacher_02",
   "password": "test12345",
   "role": "TEACHER"
 }
 
 
-### Register TEACHER 3: Saeed Mohammadi
-# Expected: 201 Created (first time); 409 if username already exists
+### Register TEACHER 3: Hossein Morshedloo
+# Expected: 201 Created / 409 Conflict
+
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Saeed",
-  "lastName": "Mohammadi",
-  "username": "saeed_teacher_03",
+  "firstName": "Hossein",
+  "lastName": "Morshedloo",
+  "username": "hossein_teacher_03",
+  "password": "test12345",
+  "role": "TEACHER"
+}
+
+
+### Register TEACHER 4: Hoda Mashayekhi
+# Expected: 201 Created / 409 Conflict
+
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Hoda",
+  "lastName": "Mashayekhi",
+  "username": "hoda_teacher_04",
+  "password": "test12345",
+  "role": "TEACHER"
+}
+
+
+### Register TEACHER 5: Hamid Hassanpour
+# Expected: 201 Created / 409 Conflict
+
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Hamid",
+  "lastName": "Hassanpour",
+  "username": "hamid_teacher_05",
+  "password": "test12345",
+  "role": "TEACHER"
+}
+
+
+### Register TEACHER 6: Mohsen Farhadi
+# Expected: 201 Created / 409 Conflict
+
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Mohsen",
+  "lastName": "Farhadi",
+  "username": "mohsen_teacher_06",
+  "password": "test12345",
+  "role": "TEACHER"
+}
+
+
+### Register TEACHER 7: Mohsen Biglari
+# Expected: 201 Created / 409 Conflict
+
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Mohsen",
+  "lastName": "Biglari",
+  "username": "mohsen_teacher_07",
+  "password": "test12345",
+  "role": "TEACHER"
+}
+
+
+### Register TEACHER 8: Yaser Damchi
+# Expected: 201 Created / 409 Conflict
+
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Yaser",
+  "lastName": "Damchi",
+  "username": "yaser_teacher_08",
   "password": "test12345",
   "role": "TEACHER"
 }

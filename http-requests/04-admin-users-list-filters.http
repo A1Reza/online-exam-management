@@ -24,23 +24,37 @@ Authorization: Basic admin {{adminPassword}}
 Accept: application/json
 
 
-### Search first name
+### Search first name: Reza (STUDENT 1)
 # Expected: 200 OK
-GET {{baseUrl}}/api/admin/users?firstName=Ali
+GET {{baseUrl}}/api/admin/users?firstName=Reza
 Authorization: Basic admin {{adminPassword}}
 Accept: application/json
 
 
-### Search last name
+### Search last name: Asadipour (STUDENT 1)
 # Expected: 200 OK
-GET {{baseUrl}}/api/admin/users?lastName=Karimi
+GET {{baseUrl}}/api/admin/users?lastName=Asadipour
 Authorization: Basic admin {{adminPassword}}
 Accept: application/json
 
 
-### Combined teacher filters
+### Combined teacher filters: Ali Noori (TEACHER 1)
 # Expected: 200 OK
-GET {{baseUrl}}/api/admin/users?role=TEACHER&firstName=Reza&lastName=Karimi
+GET {{baseUrl}}/api/admin/users?role=TEACHER&firstName=Ali&lastName=Noori
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Combined student filters: Reza Asadipour (STUDENT 1)
+# Expected: 200 OK (1 matching student, if registered)
+GET {{baseUrl}}/api/admin/users?role=STUDENT&firstName=Reza&lastName=Asadipour
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Combined teacher filters: Hoda Mashayekhi (TEACHER 4)
+# Expected: 200 OK (1 matching teacher, if registered)
+GET {{baseUrl}}/api/admin/users?role=TEACHER&firstName=Hoda&lastName=Mashayekhi
 Authorization: Basic admin {{adminPassword}}
 Accept: application/json
 

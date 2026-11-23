@@ -20,15 +20,15 @@ Accept: application/json
 
 ### Duplicate username after sample registration
 # Expected: 409 Conflict
-# Requires ali_student_01 from 01-register-students.http
+# Requires Reza Asadipour (reza_student_01) to be registered in 01-register-students.http
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
-  "username": "ali_student_01",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
+  "username": "reza_student_01",
   "password": "test12345",
   "role": "STUDENT"
 }
@@ -42,7 +42,7 @@ Accept: application/json
 
 {
   "firstName": "A1",
-  "lastName": "Ahmadi",
+  "lastName": "Asadipour",
   "username": "bad_first_01",
   "password": "test12345",
   "role": "STUDENT"
@@ -56,7 +56,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
+  "firstName": "Reza",
   "lastName": "",
   "username": "bad_last_01",
   "password": "test12345",
@@ -71,8 +71,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "INVALID USER",
   "password": "test12345",
   "role": "STUDENT"
@@ -86,8 +86,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "a1",
   "password": "test12345",
   "role": "STUDENT"
@@ -101,8 +101,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "bad_pass_01",
   "password": "123",
   "role": "STUDENT"
@@ -116,8 +116,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "bad_pass_02",
   "password": "test 12345",
   "role": "STUDENT"
@@ -131,9 +131,9 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
-  "username": "ali_student_01",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
+  "username": "reza_student_01",
   "password": "test12345"
 }
 
@@ -146,8 +146,8 @@ Accept: application/json
 
 {
   "firstName": null,
-  "lastName": "Ahmadi",
-  "username": "ali_student_01",
+  "lastName": "Asadipour",
+  "username": "reza_student_01",
   "password": "test12345",
   "role": "STUDENT"
 }
@@ -160,9 +160,9 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
-  "username": "ali_student_01",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
+  "username": "reza_student_01",
   "password": "test12345",
   "role": "MANAGER"
 }
@@ -175,8 +175,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
-  "username": "ali_student_01",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
+  "username": "reza_student_01",
   "role": "STUDENT"
 }

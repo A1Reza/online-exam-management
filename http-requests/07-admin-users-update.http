@@ -1,9 +1,9 @@
 # PUT user update
-# Set updateUserId and updateUsername for the SAME user. Changing roles changes later authorization/enrollment behavior.
+# Set updateUserId + updateUsername to Reza Asadipour (reza_student_01) and roleUpdateUserId + roleUpdateUsername to Aria Manouchehri (aria_student_02), or adjust BOTH names/IDs together. Changing a role affects future tests.
 # Select the local environment in IntelliJ before running.
 # Run requests individually, NOT all at once.
 
-### Update existing user
+### Update existing user: Reza Asadipour (STUDENT 1)
 # Expected: 200 OK
 PUT {{baseUrl}}/api/admin/users/{{updateUserId}}
 Authorization: Basic admin {{adminPassword}}
@@ -11,14 +11,14 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "{{updateUsername}}",
   "role": "STUDENT"
 }
 
 
-### Change role STUDENT to TEACHER (OPTIONAL, changes data)
+### Change role for Aria Manouchehri (STUDENT 2) (OPTIONAL, changes data)
 # Expected: 200 OK (select an appropriate non-admin user)
 # This changes user role. Run only if intended.
 PUT {{baseUrl}}/api/admin/users/{{roleUpdateUserId}}
@@ -27,8 +27,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Sara",
-  "lastName": "Mohammadi",
+  "firstName": "Aria",
+  "lastName": "Manouchehri",
   "username": "{{roleUpdateUsername}}",
   "role": "TEACHER"
 }
@@ -42,8 +42,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "{{updateUsername}}",
   "role": "ADMIN"
 }
@@ -58,7 +58,7 @@ Accept: application/json
 
 {
   "firstName": "A1",
-  "lastName": "Ahmadi",
+  "lastName": "Asadipour",
   "username": "{{updateUsername}}",
   "role": "STUDENT"
 }
@@ -72,7 +72,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
+  "firstName": "Reza",
   "lastName": "",
   "username": "{{updateUsername}}",
   "role": "STUDENT"
@@ -87,8 +87,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "INVALID USER",
   "role": "STUDENT"
 }
@@ -102,8 +102,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "{{updateUsername}}"
 }
 
@@ -117,8 +117,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "{{existingUsername}}",
   "role": "STUDENT"
 }
@@ -132,8 +132,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "{{updateUsername}}",
   "role": "STUDENT"
 }
@@ -147,8 +147,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "{{updateUsername}}",
   "role": "STUDENT"
 }
@@ -161,8 +161,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "{{updateUsername}}",
   "role": "STUDENT"
 }
@@ -176,8 +176,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "firstName": "Ali",
-  "lastName": "Ahmadi",
+  "firstName": "Reza",
+  "lastName": "Asadipour",
   "username": "{{updateUsername}}",
   "role": "STUDENT"
 }

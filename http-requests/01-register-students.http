@@ -1,0 +1,108 @@
+# Register STUDENTS (7 sample users)
+# Public POST /api/auth/register. New accounts start as PENDING. Approve in 05-admin-users-approve.http.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Register STUDENT 1: Reza Asadipour
+# Expected: 201 Created (first time); 409 if username already exists
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Reza",
+  "lastName": "Asadipour",
+  "username": "reza_student_01",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Register STUDENT 2: Aria Manouchehri
+# Expected: 201 Created (first time); 409 if username already exists
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Aria",
+  "lastName": "Manouchehri",
+  "username": "aria_student_02",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Register STUDENT 3: Houtan Rocky
+# Expected: 201 Created (first time); 409 if username already exists
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Houtan",
+  "lastName": "Rocky",
+  "username": "houtan_student_03",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Register STUDENT 4: Mahsa Rahimi
+# Expected: 201 Created (first time); 409 if username already exists
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Mahsa",
+  "lastName": "Rahimi",
+  "username": "mahsa_student_04",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Register STUDENT 5: Hossein Moradi
+# Expected: 201 Created (first time); 409 if username already exists
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Hossein",
+  "lastName": "Moradi",
+  "username": "hossein_student_05",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Register STUDENT 6: Negin Hosseini
+# Expected: 201 Created (first time); 409 if username already exists
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Negin",
+  "lastName": "Hosseini",
+  "username": "negin_student_06",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Register STUDENT 7: Amir Jafari
+# Expected: 201 Created (first time); 409 if username already exists
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Amir",
+  "lastName": "Jafari",
+  "username": "amir_student_07",
+  "password": "test12345",
+  "role": "STUDENT"
+}
