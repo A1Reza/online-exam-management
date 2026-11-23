@@ -5,6 +5,7 @@ import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
 import com.exammanagement.onlineexam.dto.response.CourseResponse;
 import com.exammanagement.onlineexam.service.CourseService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -17,6 +18,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping(
         path = "/api/admin/courses",
@@ -28,11 +31,11 @@ public class AdminCourseController {
 
     private final CourseService courseService;
 
-    @Operation( //API Description in Swagger UI
+    @Operation(
             summary = "Create a new course",
             description = "Create a course without assigning a teacher"
     )
-    @ApiResponses({ //Documenting HTTP Responses
+    @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
                     description = "Course created successfully",
@@ -72,5 +75,40 @@ public class AdminCourseController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @Operation(
+            summary = "Get all courses",
+            description = "Retrieve all courses ordered by ID"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Courses retrieved successfully",
+                    content = @Content(
+                            array = @ArraySchema( //@ArraySchema specifies that the response contains an array of CourseResponse.
+                                    schema = @Schema(
+                                            implementation = CourseResponse.class
+                                    )
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            )
+    })
+    @GetMapping
+    public ResponseEntity<List<CourseResponse>> getAllCourses() {
+
+        List<CourseResponse> courses = courseService.getAllCourses();
+
+        return ResponseEntity.ok(courses);
     }
 }
