@@ -1,0 +1,168 @@
+# POST create courses
+# Three sample courses plus negative tests. Each success adds a new row and new ID.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Create course 1 - Advanced Java
+# Expected: 201 Created
+POST {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java",
+  "startDate": "2026-12-01",
+  "endDate": "2027-03-01"
+}
+
+
+### Create course 2 - Spring Boot
+# Expected: 201 Created
+POST {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Spring Boot",
+  "startDate": "2026-12-10",
+  "endDate": "2027-04-01"
+}
+
+
+### Create course 3 - Database Fundamentals
+# Expected: 201 Created
+POST {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Database Fundamentals",
+  "startDate": "2027-01-10",
+  "endDate": "2027-05-10"
+}
+
+
+### Invalid dates: start after end
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java",
+  "startDate": "2027-06-01",
+  "endDate": "2027-01-01"
+}
+
+
+### Empty title
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "",
+  "startDate": "2026-12-01",
+  "endDate": "2027-03-01"
+}
+
+
+### Title too short
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "AB",
+  "startDate": "2026-12-01",
+  "endDate": "2027-03-01"
+}
+
+
+### Title contains forbidden symbols
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java @ Level",
+  "startDate": "2026-12-01",
+  "endDate": "2027-03-01"
+}
+
+
+### Missing startDate
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java",
+  "endDate": "2027-03-01"
+}
+
+
+### Missing endDate
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java",
+  "startDate": "2026-12-01"
+}
+
+
+### Malformed date
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java",
+  "startDate": "not-a-date",
+  "endDate": "2027-03-01"
+}
+
+
+### Without authentication
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/admin/courses
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java",
+  "startDate": "2026-12-01",
+  "endDate": "2027-03-01"
+}
+
+
+### Teacher forbidden
+# Expected: 403 Forbidden (approved teacher)
+POST {{baseUrl}}/api/admin/courses
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java",
+  "startDate": "2026-12-01",
+  "endDate": "2027-03-01"
+}

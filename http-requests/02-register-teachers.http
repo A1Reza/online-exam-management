@@ -1,0 +1,48 @@
+# Register TEACHERS (3 sample users)
+# Public endpoint. Teachers are PENDING until admin approves them.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Register TEACHER 1: Reza Karimi
+# Expected: 201 Created (first time); 409 if username already exists
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Reza",
+  "lastName": "Karimi",
+  "username": "reza_teacher_01",
+  "password": "test12345",
+  "role": "TEACHER"
+}
+
+
+### Register TEACHER 2: Maryam Ahmadi
+# Expected: 201 Created (first time); 409 if username already exists
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Maryam",
+  "lastName": "Ahmadi",
+  "username": "maryam_teacher_02",
+  "password": "test12345",
+  "role": "TEACHER"
+}
+
+
+### Register TEACHER 3: Saeed Mohammadi
+# Expected: 201 Created (first time); 409 if username already exists
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Saeed",
+  "lastName": "Mohammadi",
+  "username": "saeed_teacher_03",
+  "password": "test12345",
+  "role": "TEACHER"
+}

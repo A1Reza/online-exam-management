@@ -1,0 +1,51 @@
+# PATCH reject user
+# Set rejectUserId to a separate real PENDING user ID; rejection is not reversible via this API.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Reject pending user
+# Expected: 200 OK (only when PENDING)
+PATCH {{baseUrl}}/api/admin/users/{{rejectUserId}}/reject
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Reject same user again
+# Expected: 409 Conflict (run after preceding request)
+PATCH {{baseUrl}}/api/admin/users/{{rejectUserId}}/reject
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Reject approved user
+# Expected: 409 Conflict (set approvedUserId to an APPROVED user)
+PATCH {{baseUrl}}/api/admin/users/{{approvedUserId}}/reject
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Reject unknown user
+# Expected: 404 Not Found
+PATCH {{baseUrl}}/api/admin/users/{{missingId}}/reject
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Cannot reject admin account
+# Expected: 403 Forbidden
+PATCH {{baseUrl}}/api/admin/users/{{adminUserId}}/reject
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Reject without authentication
+# Expected: 401 Unauthorized
+PATCH {{baseUrl}}/api/admin/users/{{rejectUserId}}/reject
+Accept: application/json
+
+
+### Teacher cannot reject
+# Expected: 403 Forbidden (teacher must be APPROVED)
+PATCH {{baseUrl}}/api/admin/users/{{rejectUserId}}/reject
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

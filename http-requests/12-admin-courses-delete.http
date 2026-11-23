@@ -1,0 +1,38 @@
+# DELETE course
+# DANGEROUS: set deleteCourseId to a disposable course! Default missing ID prevents accidental deletion.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Delete disposable course (DANGEROUS)
+# Expected: 204 No Content (only if ID is real; run once)
+# Course enrollments are deleted first; User accounts remain.
+DELETE {{baseUrl}}/api/admin/courses/{{deleteCourseId}}
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Delete same course again
+# Expected: 404 Not Found (after successful deletion)
+DELETE {{baseUrl}}/api/admin/courses/{{deleteCourseId}}
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Delete unknown course
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/admin/courses/{{missingId}}
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Delete without authentication
+# Expected: 401 Unauthorized
+DELETE {{baseUrl}}/api/admin/courses/{{deleteCourseId}}
+Accept: application/json
+
+
+### Teacher cannot delete course
+# Expected: 403 Forbidden (approved teacher)
+DELETE {{baseUrl}}/api/admin/courses/{{deleteCourseId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

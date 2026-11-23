@@ -1,0 +1,51 @@
+# PATCH approve user
+# Set approveUserId to a real PENDING user ID (GET users). First request changes state; repeat yields 409.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Approve pending user
+# Expected: 200 OK (only when PENDING)
+PATCH {{baseUrl}}/api/admin/users/{{approveUserId}}/approve
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Approve same user again
+# Expected: 409 Conflict (run after preceding request)
+PATCH {{baseUrl}}/api/admin/users/{{approveUserId}}/approve
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Approve rejected user
+# Expected: 409 Conflict (set rejectedUserId to a REJECTED user)
+PATCH {{baseUrl}}/api/admin/users/{{rejectedUserId}}/approve
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Approve unknown user
+# Expected: 404 Not Found
+PATCH {{baseUrl}}/api/admin/users/{{missingId}}/approve
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Cannot approve admin account
+# Expected: 403 Forbidden
+PATCH {{baseUrl}}/api/admin/users/{{adminUserId}}/approve
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Approve without authentication
+# Expected: 401 Unauthorized
+PATCH {{baseUrl}}/api/admin/users/{{approveUserId}}/approve
+Accept: application/json
+
+
+### Teacher cannot approve
+# Expected: 403 Forbidden (teacher must be APPROVED)
+PATCH {{baseUrl}}/api/admin/users/{{approveUserId}}/approve
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

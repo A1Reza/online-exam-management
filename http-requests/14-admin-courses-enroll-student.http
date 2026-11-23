@@ -1,0 +1,180 @@
+# POST enroll student in course
+# enrollCourseId and anotherCourseId must exist. Set all user IDs from GET admin users. No removal API yet.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Enroll approved student
+# Expected: 201 Created (first time)
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{studentId}}
+}
+
+
+### Duplicate enrollment
+# Expected: 409 Conflict (after first successful enrollment)
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{studentId}}
+}
+
+
+### Enroll another approved student in same course
+# Expected: 201 Created (first time)
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{anotherStudentId}}
+}
+
+
+### Enroll same student in another course
+# Expected: 201 Created (first time)
+POST {{baseUrl}}/api/admin/courses/{{anotherCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{studentId}}
+}
+
+
+### Invalid negative student ID
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": -1
+}
+
+
+### Invalid zero student ID
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": 0
+}
+
+
+### Missing student ID
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### TEACHER user cannot enroll as student
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{teacherId}}
+}
+
+
+### ADMIN user cannot enroll as student
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{adminUserId}}
+}
+
+
+### PENDING student cannot enroll
+# Expected: 409 Conflict (configure real PENDING student ID)
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{pendingStudentId}}
+}
+
+
+### REJECTED student cannot enroll
+# Expected: 409 Conflict (configure real REJECTED student ID)
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{rejectedStudentId}}
+}
+
+
+### Student does not exist
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{missingId}}
+}
+
+
+### Course does not exist
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/admin/courses/{{missingId}}/students
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{studentId}}
+}
+
+
+### No authentication
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{studentId}}
+}
+
+
+### Teacher cannot enroll students
+# Expected: 403 Forbidden (approved teacher)
+POST {{baseUrl}}/api/admin/courses/{{enrollCourseId}}/students
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "studentId": {{studentId}}
+}

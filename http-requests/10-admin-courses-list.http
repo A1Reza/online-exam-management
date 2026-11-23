@@ -1,0 +1,37 @@
+# GET all courses
+# No GET /api/admin/courses/{id} endpoint was implemented yet; do not test one.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Get all courses
+# Expected: 200 OK (array; [] if no courses)
+GET {{baseUrl}}/api/admin/courses
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Get courses without authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/admin/courses
+Accept: application/json
+
+
+### Get courses with wrong admin password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/admin/courses
+Authorization: Basic admin wrong-password
+Accept: application/json
+
+
+### Teacher cannot get admin course list
+# Expected: 403 Forbidden (approved teacher)
+GET {{baseUrl}}/api/admin/courses
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Student cannot get admin course list
+# Expected: 403 Forbidden (approved student)
+GET {{baseUrl}}/api/admin/courses
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json

@@ -1,0 +1,127 @@
+# PUT update course
+# Configure courseId from GET courses. Updates title and dates, not the teacher.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Update course successfully
+# Expected: 200 OK
+PUT {{baseUrl}}/api/admin/courses/{{courseId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java and Spring Boot",
+  "startDate": "2026-12-05",
+  "endDate": "2027-04-01"
+}
+
+
+### Invalid date order
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/courses/{{courseId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java and Spring Boot",
+  "startDate": "2027-06-01",
+  "endDate": "2027-01-01"
+}
+
+
+### Invalid empty title
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/courses/{{courseId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "",
+  "startDate": "2026-12-05",
+  "endDate": "2027-04-01"
+}
+
+
+### Title too short
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/courses/{{courseId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "AB",
+  "startDate": "2026-12-05",
+  "endDate": "2027-04-01"
+}
+
+
+### Missing endDate
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/courses/{{courseId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java and Spring Boot",
+  "startDate": "2026-12-05"
+}
+
+
+### Malformed date
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/courses/{{courseId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java and Spring Boot",
+  "startDate": "2026-12-05",
+  "endDate": "yesterday"
+}
+
+
+### Course not found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/admin/courses/{{missingId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java and Spring Boot",
+  "startDate": "2026-12-05",
+  "endDate": "2027-04-01"
+}
+
+
+### Update without authentication
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/admin/courses/{{courseId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java and Spring Boot",
+  "startDate": "2026-12-05",
+  "endDate": "2027-04-01"
+}
+
+
+### Teacher forbidden
+# Expected: 403 Forbidden (approved teacher)
+PUT {{baseUrl}}/api/admin/courses/{{courseId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java and Spring Boot",
+  "startDate": "2026-12-05",
+  "endDate": "2027-04-01"
+}

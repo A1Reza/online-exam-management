@@ -1,0 +1,107 @@
+# GET users and filters
+# Only non-admin users are listed; role/firstName/lastName are optional. Test teacher access after approval.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Get all registered users
+# Expected: 200 OK
+GET {{baseUrl}}/api/admin/users
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Filter STUDENTS
+# Expected: 200 OK
+GET {{baseUrl}}/api/admin/users?role=STUDENT
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Filter TEACHERS
+# Expected: 200 OK
+GET {{baseUrl}}/api/admin/users?role=TEACHER
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Search first name
+# Expected: 200 OK
+GET {{baseUrl}}/api/admin/users?firstName=Ali
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Search last name
+# Expected: 200 OK
+GET {{baseUrl}}/api/admin/users?lastName=Karimi
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Combined teacher filters
+# Expected: 200 OK
+GET {{baseUrl}}/api/admin/users?role=TEACHER&firstName=Reza&lastName=Karimi
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### No matching users
+# Expected: 200 OK with []
+GET {{baseUrl}}/api/admin/users?firstName=Nonexistentname
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Invalid role ADMIN
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/admin/users?role=ADMIN
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Invalid role enum
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/admin/users?role=MANAGER
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Invalid firstName digits
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/admin/users?firstName=123
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Invalid lastName digits
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/admin/users?lastName=123
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Invalid firstName length
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/admin/users?firstName=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Without authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/admin/users
+Accept: application/json
+
+
+### Wrong admin password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/admin/users
+Authorization: Basic admin wrong-password
+Accept: application/json
+
+
+### Teacher cannot list users
+# Expected: 403 Forbidden (teacher must be APPROVED)
+GET {{baseUrl}}/api/admin/users
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

@@ -1,0 +1,183 @@
+# PUT user update
+# Set updateUserId and updateUsername for the SAME user. Changing roles changes later authorization/enrollment behavior.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Update existing user
+# Expected: 200 OK
+PUT {{baseUrl}}/api/admin/users/{{updateUserId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "{{updateUsername}}",
+  "role": "STUDENT"
+}
+
+
+### Change role STUDENT to TEACHER (OPTIONAL, changes data)
+# Expected: 200 OK (select an appropriate non-admin user)
+# This changes user role. Run only if intended.
+PUT {{baseUrl}}/api/admin/users/{{roleUpdateUserId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Sara",
+  "lastName": "Mohammadi",
+  "username": "{{roleUpdateUsername}}",
+  "role": "TEACHER"
+}
+
+
+### Cannot assign ADMIN role
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/users/{{updateUserId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "{{updateUsername}}",
+  "role": "ADMIN"
+}
+
+
+### Invalid first name
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/users/{{updateUserId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "A1",
+  "lastName": "Ahmadi",
+  "username": "{{updateUsername}}",
+  "role": "STUDENT"
+}
+
+
+### Empty last name
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/users/{{updateUserId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "",
+  "username": "{{updateUsername}}",
+  "role": "STUDENT"
+}
+
+
+### Invalid username
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/users/{{updateUserId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "INVALID USER",
+  "role": "STUDENT"
+}
+
+
+### Missing role
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/admin/users/{{updateUserId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "{{updateUsername}}"
+}
+
+
+### Duplicate username
+# Expected: 409 Conflict
+# existingUsername must belong to ANOTHER account.
+PUT {{baseUrl}}/api/admin/users/{{updateUserId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "{{existingUsername}}",
+  "role": "STUDENT"
+}
+
+
+### Update user not found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/admin/users/{{missingId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "{{updateUsername}}",
+  "role": "STUDENT"
+}
+
+
+### Cannot edit admin account
+# Expected: 403 Forbidden
+PUT {{baseUrl}}/api/admin/users/{{adminUserId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "{{updateUsername}}",
+  "role": "STUDENT"
+}
+
+
+### Update without authentication
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/admin/users/{{updateUserId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "{{updateUsername}}",
+  "role": "STUDENT"
+}
+
+
+### Teacher cannot update users
+# Expected: 403 Forbidden (approved teacher)
+PUT {{baseUrl}}/api/admin/users/{{updateUserId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "{{updateUsername}}",
+  "role": "STUDENT"
+}

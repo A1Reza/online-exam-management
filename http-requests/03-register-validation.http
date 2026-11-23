@@ -1,0 +1,182 @@
+# Registration negative tests
+# Each invalid request should fail and should not create a user.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Register ADMIN - forbidden role
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "Admin",
+  "username": "test_admin",
+  "password": "test12345",
+  "role": "ADMIN"
+}
+
+
+### Duplicate username after sample registration
+# Expected: 409 Conflict
+# Requires ali_student_01 from 01-register-students.http
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "ali_student_01",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Invalid firstName (contains digit)
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "A1",
+  "lastName": "Ahmadi",
+  "username": "bad_first_01",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Invalid lastName (empty)
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "",
+  "username": "bad_last_01",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Invalid username (uppercase and space)
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "INVALID USER",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Invalid username (too short)
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "a1",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Invalid password (too short)
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "bad_pass_01",
+  "password": "123",
+  "role": "STUDENT"
+}
+
+
+### Invalid password (whitespace)
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "bad_pass_02",
+  "password": "test 12345",
+  "role": "STUDENT"
+}
+
+
+### Missing role
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "ali_student_01",
+  "password": "test12345"
+}
+
+
+### Null firstName
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": null,
+  "lastName": "Ahmadi",
+  "username": "ali_student_01",
+  "password": "test12345",
+  "role": "STUDENT"
+}
+
+
+### Invalid role enum
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "ali_student_01",
+  "password": "test12345",
+  "role": "MANAGER"
+}
+
+
+### Missing password
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "firstName": "Ali",
+  "lastName": "Ahmadi",
+  "username": "ali_student_01",
+  "role": "STUDENT"
+}

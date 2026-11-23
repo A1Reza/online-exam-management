@@ -1,0 +1,144 @@
+# PATCH assign teacher to course
+# assignCourseId: empty course for successful assignment; unassignedCourseId: another empty course for negative tests.
+# Select the local environment in IntelliJ before running.
+# Run requests individually, NOT all at once.
+
+### Assign approved teacher (success)
+# Expected: 200 OK (no current teacher)
+PATCH {{baseUrl}}/api/admin/courses/{{assignCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{teacherId}}
+}
+
+
+### Assign teacher again to same course
+# Expected: 409 Conflict (after previous successful call)
+PATCH {{baseUrl}}/api/admin/courses/{{assignCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{teacherId}}
+}
+
+
+### Invalid negative teacher ID
+# Expected: 400 Bad Request
+PATCH {{baseUrl}}/api/admin/courses/{{unassignedCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": -1
+}
+
+
+### Teacher ID missing
+# Expected: 400 Bad Request
+PATCH {{baseUrl}}/api/admin/courses/{{unassignedCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### Student cannot be assigned as teacher
+# Expected: 400 Bad Request
+PATCH {{baseUrl}}/api/admin/courses/{{unassignedCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{studentId}}
+}
+
+
+### Admin cannot be assigned as teacher
+# Expected: 400 Bad Request
+PATCH {{baseUrl}}/api/admin/courses/{{unassignedCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{adminUserId}}
+}
+
+
+### PENDING teacher cannot be assigned
+# Expected: 409 Conflict (configure real PENDING teacher ID)
+PATCH {{baseUrl}}/api/admin/courses/{{unassignedCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{pendingTeacherId}}
+}
+
+
+### REJECTED teacher cannot be assigned
+# Expected: 409 Conflict (configure real REJECTED teacher ID)
+PATCH {{baseUrl}}/api/admin/courses/{{unassignedCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{rejectedTeacherId}}
+}
+
+
+### Unknown teacher
+# Expected: 404 Not Found
+PATCH {{baseUrl}}/api/admin/courses/{{unassignedCourseId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{missingId}}
+}
+
+
+### Unknown course
+# Expected: 404 Not Found
+PATCH {{baseUrl}}/api/admin/courses/{{missingId}}/teacher
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{teacherId}}
+}
+
+
+### No authentication
+# Expected: 401 Unauthorized
+PATCH {{baseUrl}}/api/admin/courses/{{unassignedCourseId}}/teacher
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{teacherId}}
+}
+
+
+### Teacher forbidden from admin endpoint
+# Expected: 403 Forbidden (approved teacher)
+PATCH {{baseUrl}}/api/admin/courses/{{unassignedCourseId}}/teacher
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "teacherId": {{teacherId}}
+}
