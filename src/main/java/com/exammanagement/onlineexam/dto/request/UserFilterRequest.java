@@ -10,8 +10,7 @@ public record UserFilterRequest(
 
         @Schema(
                 description = "Filter by user role",
-                example = "STUDENT",
-                allowableValues = {"STUDENT", "TEACHER"}
+                example = "TEACHER"
         )
         Role role,
 
@@ -24,21 +23,21 @@ public record UserFilterRequest(
                 message = "First name filter must not exceed 50 characters"
         )
         @Pattern(
-                regexp = "^[\\p{L} '-]*$",
+                regexp = "^[A-Za-z\\u0621-\\u063A\\u0641-\\u064A\\u067E\\u0686\\u0698\\u06A9\\u06AF\\u06CC '-]*$",
                 message = "First name filter contains invalid characters"
         )
         String firstName,
 
         @Schema(
                 description = "Search by last name",
-                example = "Ahmadi"
+                example = "Noori"
         )
         @Size(
                 max = 50,
                 message = "Last name filter must not exceed 50 characters"
         )
         @Pattern(
-                regexp = "^[\\p{L} '-]*$",
+                regexp = "^[A-Za-z\\u0621-\\u063A\\u0641-\\u064A\\u067E\\u0686\\u0698\\u06A9\\u06AF\\u06CC '-]*$",
                 message = "Last name filter contains invalid characters"
         )
         String lastName
