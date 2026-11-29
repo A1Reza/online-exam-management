@@ -1,6 +1,7 @@
 package com.exammanagement.onlineexam.service.impl;
 
 import com.exammanagement.onlineexam.dto.request.CreateExamRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateExamRequest;
 import com.exammanagement.onlineexam.dto.response.ExamResponse;
 import com.exammanagement.onlineexam.entity.Course;
 import com.exammanagement.onlineexam.entity.Exam;
@@ -81,5 +82,42 @@ public class TeacherExamServiceImpl implements TeacherExamService {
                 .stream()
                 .map(examMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public ExamResponse updateExam(
+            Long courseId,
+            Long examId,
+            String authenticatedUsername,
+            UpdateExamRequest request
+    ) {
+
+        courseRepository
+                .findByIdAndTeacher_Username(
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found or not assigned to you"
+                ));
+
+        Exam exam = examRepository
+                .findByIdAndCourse_IdAndCreatedByTeacher_Username(
+                        examId,
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Exam not found or not created by you"
+                ));
+
+        examMapper.updateEntity(request, exam);
+
+        Exam savedExam = examRepository.save(exam);
+
+        return examMapper.toResponse(savedExam);
     }
 }

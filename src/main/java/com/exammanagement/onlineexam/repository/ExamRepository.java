@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ExamRepository extends JpaRepository<Exam, Long> {
@@ -17,6 +18,18 @@ public interface ExamRepository extends JpaRepository<Exam, Long> {
             }
     )
     List<Exam> findAllByCourse_IdAndCreatedByTeacher_UsernameOrderByIdAsc(
+            Long courseId,
+            String username
+    );
+
+    @EntityGraph(
+            attributePaths = {
+                    "course",
+                    "createdByTeacher"
+            }
+    )
+    Optional<Exam> findByIdAndCourse_IdAndCreatedByTeacher_Username(
+            Long examId,
             Long courseId,
             String username
     );

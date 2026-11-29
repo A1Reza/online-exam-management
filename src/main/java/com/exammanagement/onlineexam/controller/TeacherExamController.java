@@ -1,6 +1,7 @@
 package com.exammanagement.onlineexam.controller;
 
 import com.exammanagement.onlineexam.dto.request.CreateExamRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateExamRequest;
 import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
 import com.exammanagement.onlineexam.dto.response.ExamResponse;
 import com.exammanagement.onlineexam.service.TeacherExamService;
@@ -78,7 +79,6 @@ public class TeacherExamController {
     })
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ExamResponse> createExam(
-
             @Parameter(description = "Course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
@@ -136,7 +136,6 @@ public class TeacherExamController {
     })
     @GetMapping
     public ResponseEntity<List<ExamResponse>> getMyExams(
-
             @Parameter(description = "Course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
@@ -149,5 +148,74 @@ public class TeacherExamController {
         );
 
         return ResponseEntity.ok(exams);
+    }
+
+    @Operation(
+            summary = "Update an existing exam",
+            description = "Update an exam created by the authenticated teacher in an assigned course"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Exam updated successfully",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ExamResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid exam data",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course or exam not found, or not owned by teacher",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @PutMapping(
+            path = "/{examId}",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<ExamResponse> updateExam(
+            @Parameter(description = "Course ID", example = "5")
+            @PathVariable("courseId") Long courseId,
+
+            @Parameter(description = "Exam ID", example = "1")
+            @PathVariable("examId") Long examId,
+
+            @Valid @RequestBody UpdateExamRequest request,
+
+            Authentication authentication
+    ) {
+
+        ExamResponse response = teacherExamService.updateExam(
+                courseId,
+                examId,
+                authentication.getName(),
+                request
+        );
+
+        return ResponseEntity.ok(response);
     }
 }

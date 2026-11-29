@@ -1,6 +1,7 @@
 package com.exammanagement.onlineexam.mapper;
 
 import com.exammanagement.onlineexam.dto.request.CreateExamRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateExamRequest;
 import com.exammanagement.onlineexam.dto.response.ExamResponse;
 import com.exammanagement.onlineexam.entity.Course;
 import com.exammanagement.onlineexam.entity.Exam;
@@ -38,5 +39,15 @@ public class ExamMapper {
                 exam.getCourse().getId(),
                 exam.getCreatedByTeacher().getId()
         );
+    }
+
+    public void updateEntity(
+            UpdateExamRequest request,
+            Exam exam
+    ) {
+
+        exam.setTitle(request.title().trim());
+        exam.setDescription(request.description().trim());
+        exam.setDurationMinutes(request.durationMinutes());
     }
 }

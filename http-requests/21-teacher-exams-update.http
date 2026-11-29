@@ -1,0 +1,263 @@
+#Update Exam
+# Select environment: local
+# Run requests individually, NOT all at once.
+#
+# examCourseId: course assigned to teacherUsername
+# updateExamId: exam created by teacherUsername in examCourseId
+# foreignCourseId: course assigned to another teacher
+# foreignExamId: exam belonging to foreignCourseId
+# missingId: an ID that does not exist
+
+### Update Exam - Success
+# Expected: 200 OK
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Midterm Exam - Updated",
+  "description": "Updated exam covering Java and OOP",
+  "durationMinutes": 75
+}
+
+
+### Update Exam - Same Data Again
+# Expected: 200 OK
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Midterm Exam - Updated",
+  "description": "Updated exam covering Java and OOP",
+  "durationMinutes": 75
+}
+
+
+### Update Exam - Empty Title
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "",
+  "description": "Valid exam description",
+  "durationMinutes": 60
+}
+
+
+### Update Exam - Short Title
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "AB",
+  "description": "Valid exam description",
+  "durationMinutes": 60
+}
+
+
+### Update Exam - Missing Title
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "description": "Missing exam title",
+  "durationMinutes": 60
+}
+
+
+### Update Exam - Blank Description
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Midterm Exam",
+  "description": "   ",
+  "durationMinutes": 60
+}
+
+
+### Update Exam - Zero Duration
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Midterm Exam",
+  "description": "Invalid exam duration",
+  "durationMinutes": 0
+}
+
+
+### Update Exam - Negative Duration
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Midterm Exam",
+  "description": "Invalid exam duration",
+  "durationMinutes": -30
+}
+
+
+### Update Exam - Missing Duration
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Midterm Exam",
+  "description": "Missing exam duration"
+}
+
+
+### Update Exam - Empty Body
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### Update Exam - Course Not Found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{missingId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Midterm Exam",
+  "description": "Course does not exist",
+  "durationMinutes": 60
+}
+
+
+### Update Exam - Exam Not Found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{missingId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Midterm Exam",
+  "description": "Exam does not exist",
+  "durationMinutes": 60
+}
+
+
+### Update Exam - Exam From Another Course
+# Expected: 404 Not Found
+# foreignExamId must belong to foreignCourseId.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{foreignExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthorized Exam Update",
+  "description": "Exam belongs to another course",
+  "durationMinutes": 60
+}
+
+
+### Update Exam - Another Teacher's Course
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/exams/{{foreignExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthorized Exam Update",
+  "description": "Course belongs to another teacher",
+  "durationMinutes": 60
+}
+
+
+### Update Exam - No Authentication
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Midterm Exam",
+  "description": "No authentication",
+  "durationMinutes": 60
+}
+
+
+### Update Exam - Wrong Password
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{teacherUsername}} incorrect-password
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Midterm Exam",
+  "description": "Wrong password",
+  "durationMinutes": 60
+}
+
+
+### Update Exam - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student account must be APPROVED.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthorized Exam Update",
+  "description": "Students cannot update exams",
+  "durationMinutes": 60
+}
+
+
+### Update Exam - ADMIN Access Denied
+# Expected: 403 Forbidden
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{updateExamId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthorized Exam Update",
+  "description": "Admin cannot update teacher exams",
+  "durationMinutes": 60
+}
+
+
+### Verify Updated Exam
+# Expected: 200 OK
+# Check the updated title, description and duration.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
