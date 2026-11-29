@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class TeacherExamServiceImpl implements TeacherExamService {
@@ -52,5 +54,32 @@ public class TeacherExamServiceImpl implements TeacherExamService {
         Exam savedExam = examRepository.save(exam);
 
         return examMapper.toResponse(savedExam);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ExamResponse> getCreatedExams(
+            Long courseId,
+            String authenticatedUsername
+    ) {
+
+        courseRepository
+                .findByIdAndTeacher_Username(
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found or not assigned to you"
+                ));
+
+        return examRepository
+                .findAllByCourse_IdAndCreatedByTeacher_UsernameOrderByIdAsc(
+                        courseId,
+                        authenticatedUsername
+                )
+                .stream()
+                .map(examMapper::toResponse)
+                .toList();
     }
 }

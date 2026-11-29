@@ -1,0 +1,83 @@
+#List Teacher Exams
+# Select environment: local
+# All requests are read-only.
+# Run requests individually.
+#
+# examCourseId: a course assigned to teacherUsername
+# foreignCourseId: a course assigned to another teacher
+# emptyExamCourseId: a course assigned to teacherUsername
+#                    without exams created by this teacher
+# missingId: a non-existing ID
+
+
+### Get My Exams - Success
+# Expected: 200 OK
+# Run after creating exams in step B.2.2.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Get Exams From Course Without Exams
+# Expected: 200 OK with []
+GET {{baseUrl}}/api/teacher/courses/{{emptyExamCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Get Exams - Second Teacher's Own Course
+# Expected: 200 OK
+# foreignCourseId must belong to otherTeacherUsername.
+# Only exams created by this second teacher are returned.
+GET {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/exams
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### Get Exams - Course Not Found
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{missingId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Get Exams - Another Teacher's Course
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Get Exams - Second Teacher Cannot Access First Teacher Course
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### Get Exams - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Accept: application/json
+
+
+### Get Exams - Wrong Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} incorrect-password
+Accept: application/json
+
+
+### Get Exams - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student must be APPROVED.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### Get Exams - ADMIN Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
