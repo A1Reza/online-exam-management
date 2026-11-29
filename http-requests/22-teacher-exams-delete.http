@@ -1,0 +1,98 @@
+#Delete Exam
+# Select environment: local
+# Run requests individually, NOT all at once.
+#
+# examCourseId: a course assigned to teacherUsername
+# deleteExamId: an exam created by teacherUsername
+#               in examCourseId (use a test exam)
+# foreignCourseId: a course assigned to another teacher
+# foreignExamId: an exam belonging to foreignCourseId
+# missingId: an ID that does not exist
+
+
+### Delete Exam - Success
+# Expected: 204 No Content
+# WARNING: This permanently deletes the test exam.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{deleteExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Delete Same Exam Again
+# Expected: 404 Not Found
+# Run after successful deletion.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{deleteExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Delete Exam - Course Not Found
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{missingId}}/exams/{{deleteExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Delete Exam - Exam Not Found
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{missingId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Delete Exam - Another Teacher's Course
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/exams/{{foreignExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Delete Exam - Exam From Another Course
+# Expected: 404 Not Found
+# foreignExamId belongs to foreignCourseId.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{foreignExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Delete Exam - Second Teacher Cannot Access First Teacher's Course
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{deleteExamId}}
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### Delete Exam - No Authentication
+# Expected: 401 Unauthorized
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{deleteExamId}}
+Accept: application/json
+
+
+### Delete Exam - Wrong Password
+# Expected: 401 Unauthorized
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{deleteExamId}}
+Authorization: Basic {{teacherUsername}} incorrect-password
+Accept: application/json
+
+
+### Delete Exam - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student must be APPROVED.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{deleteExamId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### Delete Exam - ADMIN Access Denied
+# Expected: 403 Forbidden
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{deleteExamId}}
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Verify Exam Was Deleted
+# Expected: 200 OK
+# The deleted exam must not appear in the list.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

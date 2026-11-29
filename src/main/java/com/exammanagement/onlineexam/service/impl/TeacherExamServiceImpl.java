@@ -120,4 +120,36 @@ public class TeacherExamServiceImpl implements TeacherExamService {
 
         return examMapper.toResponse(savedExam);
     }
+
+    @Override
+    @Transactional
+    public void deleteExam(
+            Long courseId,
+            Long examId,
+            String authenticatedUsername
+    ) {
+
+        courseRepository
+                .findByIdAndTeacher_Username(
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found or not assigned to you"
+                ));
+
+        Exam exam = examRepository
+                .findByIdAndCourse_IdAndCreatedByTeacher_Username(
+                        examId,
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Exam not found or not created by you"
+                ));
+
+        examRepository.delete(exam);
+    }
 }

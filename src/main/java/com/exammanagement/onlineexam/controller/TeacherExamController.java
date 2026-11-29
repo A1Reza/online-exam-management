@@ -218,4 +218,54 @@ public class TeacherExamController {
 
         return ResponseEntity.ok(response);
     }
+
+    @Operation(
+            summary = "Delete an exam",
+            description = "Delete an exam created by the authenticated teacher in an assigned course"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Exam deleted successfully",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course or exam not found, or not owned by teacher",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @DeleteMapping("/{examId}")
+    public ResponseEntity<Void> deleteExam(
+            @Parameter(description = "Course ID", example = "5")
+            @PathVariable("courseId") Long courseId,
+
+            @Parameter(description = "Exam ID", example = "1")
+            @PathVariable("examId") Long examId,
+
+            Authentication authentication
+    ) {
+
+        teacherExamService.deleteExam(
+                courseId,
+                examId,
+                authentication.getName()
+        );
+
+        return ResponseEntity.noContent().build();
+    }
 }

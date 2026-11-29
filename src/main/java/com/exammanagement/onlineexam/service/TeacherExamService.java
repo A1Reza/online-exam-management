@@ -25,4 +25,10 @@ public interface TeacherExamService {
             String authenticatedUsername,
             UpdateExamRequest request
     );
+
+    void deleteExam(
+            Long courseId,
+            Long examId,
+            String authenticatedUsername
+    );
 }
