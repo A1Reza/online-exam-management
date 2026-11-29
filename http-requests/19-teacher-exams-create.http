@@ -1,0 +1,199 @@
+#Create Exam
+# Select environment: local
+# Run requests individually, NOT all at once.
+#
+# examCourseId: a course assigned to teacherUsername
+# foreignCourseId: a course assigned to another teacher
+# missingId: an ID that does not exist
+
+### Create Exam - Success
+# Expected: 201 Created
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Midterm Exam",
+  "description": "Midterm examination covering Java fundamentals",
+  "durationMinutes": 60
+}
+
+
+### Create Another Exam - Success
+# Expected: 201 Created
+# A course can have multiple exams.
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Final Exam",
+  "description": "Final examination covering all course topics",
+  "durationMinutes": 90
+}
+
+
+### Create Exam - Empty Title
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "",
+  "description": "Test description",
+  "durationMinutes": 60
+}
+
+
+### Create Exam - Blank Description
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Test",
+  "description": "   ",
+  "durationMinutes": 60
+}
+
+
+### Create Exam - Zero Duration
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Test",
+  "description": "Invalid exam duration",
+  "durationMinutes": 0
+}
+
+
+### Create Exam - Negative Duration
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Test",
+  "description": "Invalid exam duration",
+  "durationMinutes": -30
+}
+
+
+### Create Exam - Missing Duration
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Test",
+  "description": "Missing duration"
+}
+
+
+### Create Exam - Empty Body
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### Create Exam - Course Not Found
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/teacher/courses/{{missingId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Test",
+  "description": "Course does not exist",
+  "durationMinutes": 60
+}
+
+
+### Create Exam - Another Teacher's Course
+# Expected: 404 Not Found
+# foreignCourseId must belong to another teacher.
+POST {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthorized Course Exam",
+  "description": "Teacher must not access this course",
+  "durationMinutes": 60
+}
+
+
+### Create Exam - No Authentication
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Test",
+  "description": "No authentication",
+  "durationMinutes": 60
+}
+
+
+### Create Exam - Wrong Password
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} incorrect-password
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Test",
+  "description": "Incorrect password",
+  "durationMinutes": 60
+}
+
+
+### Create Exam - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student account must be APPROVED.
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Test",
+  "description": "Student cannot create exams",
+  "durationMinutes": 60
+}
+
+
+### Create Exam - ADMIN Access Denied
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Test",
+  "description": "Admin cannot create teacher exams",
+  "durationMinutes": 60
+}

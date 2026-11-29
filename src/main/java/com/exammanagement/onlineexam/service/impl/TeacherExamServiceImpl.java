@@ -1,0 +1,56 @@
+package com.exammanagement.onlineexam.service.impl;
+
+import com.exammanagement.onlineexam.dto.request.CreateExamRequest;
+import com.exammanagement.onlineexam.dto.response.ExamResponse;
+import com.exammanagement.onlineexam.entity.Course;
+import com.exammanagement.onlineexam.entity.Exam;
+import com.exammanagement.onlineexam.entity.User;
+import com.exammanagement.onlineexam.mapper.ExamMapper;
+import com.exammanagement.onlineexam.repository.CourseRepository;
+import com.exammanagement.onlineexam.repository.ExamRepository;
+import com.exammanagement.onlineexam.service.TeacherExamService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+@RequiredArgsConstructor
+public class TeacherExamServiceImpl implements TeacherExamService {
+
+    private final ExamRepository examRepository;
+    private final CourseRepository courseRepository;
+    private final ExamMapper examMapper;
+
+    @Override
+    @Transactional
+    public ExamResponse createExam(
+            Long courseId,
+            String authenticatedUsername,
+            CreateExamRequest request
+    ) {
+
+        Course course = courseRepository
+                .findByIdAndTeacher_Username(
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found or not assigned to you"
+                ));
+
+        User teacher = course.getTeacher();
+
+        Exam exam = examMapper.toEntity(
+                request,
+                course,
+                teacher
+        );
+
+        Exam savedExam = examRepository.save(exam);
+
+        return examMapper.toResponse(savedExam);
+    }
+}
