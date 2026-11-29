@@ -10,9 +10,11 @@ import java.util.List;
 @Repository
 public interface CourseRepository extends JpaRepository<Course, Long> {
 
-    //In addition to preventing access to unloaded associations, this approach avoids the generation of separate queries for the teacher of each course during this operation.
-    @EntityGraph(attributePaths = "teacher") //We should not encounter a LazyInitializationException in the future.
+    @EntityGraph(attributePaths = "teacher")
     List<Course> findAllByOrderByIdAsc();
 
+    @EntityGraph(attributePaths = "teacher")
+    List<Course> findAllByTeacher_UsernameOrderByIdAsc(
+            String username
+    );
 }
-//`@EntityGraph` is an official feature of Spring Data JPA used to specify the required relationships when reading an entity.

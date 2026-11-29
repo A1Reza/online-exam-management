@@ -1,0 +1,57 @@
+#Teacher Assigned Courses
+# Select environment: local
+# All requests are read-only.
+# Run requests individually.
+
+### Get My Courses - TEACHER
+# Expected: 200 OK
+# Teacher must be APPROVED.
+# Returns only courses assigned to this teacher.
+GET {{baseUrl}}/api/teacher/courses
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Get Courses - Another Teacher
+# Expected: 200 OK
+# Use a second APPROVED teacher account.
+# Courses belonging to the first teacher must not appear.
+GET {{baseUrl}}/api/teacher/courses
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### Get Courses - Teacher Without Courses
+# Expected: 200 OK with []
+# Use the second teacher only if no course is assigned to them.
+GET {{baseUrl}}/api/teacher/courses
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### Get Courses - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/teacher/courses
+Accept: application/json
+
+
+### Get Courses - Wrong Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/teacher/courses
+Authorization: Basic {{teacherUsername}} incorrect-password
+Accept: application/json
+
+
+### Get Courses - ADMIN Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/teacher/courses
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Get Courses - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student must be APPROVED.
+GET {{baseUrl}}/api/teacher/courses
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
