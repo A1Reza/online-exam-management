@@ -1,5 +1,6 @@
 package com.exammanagement.onlineexam.controller;
 
+import com.exammanagement.onlineexam.dto.request.CreateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.CreateMultipleChoiceQuestionRequest;
 import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
 import com.exammanagement.onlineexam.dto.response.QuestionResponse;
@@ -95,6 +96,79 @@ public class TeacherQuestionController {
 
         QuestionResponse response =
                 teacherQuestionService.createMultipleChoiceQuestion(
+                        courseId,
+                        authentication.getName(),
+                        request
+                );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+
+    @Operation(
+            summary = "Create an essay question",
+            description = "Create an essay question without options in a course assigned to the authenticated teacher"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Essay question created successfully",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = QuestionResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid essay question data",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course not found or not assigned to teacher",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @PostMapping(
+            path = "/essay",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<QuestionResponse> createEssayQuestion(
+
+            @Parameter(
+                    description = "Assigned course ID",
+                    example = "5"
+            )
+            @PathVariable("courseId") Long courseId,
+
+            @Valid @RequestBody
+            CreateEssayQuestionRequest request,
+
+            Authentication authentication
+    ) {
+
+        QuestionResponse response =
+                teacherQuestionService.createEssayQuestion(
                         courseId,
                         authentication.getName(),
                         request

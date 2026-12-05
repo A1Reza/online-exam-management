@@ -1,5 +1,6 @@
 package com.exammanagement.onlineexam.service.impl;
 
+import com.exammanagement.onlineexam.dto.request.CreateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.CreateMultipleChoiceQuestionRequest;
 import com.exammanagement.onlineexam.dto.response.QuestionResponse;
 import com.exammanagement.onlineexam.entity.Course;
@@ -93,6 +94,47 @@ public class TeacherQuestionServiceImpl
         return questionMapper.toResponse(
                 savedQuestion,
                 savedOptions
+        );
+    }
+
+    @Override
+    @Transactional
+    public QuestionResponse createEssayQuestion(
+            Long courseId,
+            String authenticatedUsername,
+            CreateEssayQuestionRequest request
+    ) {
+
+        Course course = courseRepository
+                .findByIdAndTeacher_Username(
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found or not assigned to you"
+                ));
+
+        if (request.title().trim().length() < 3) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Question title must contain at least 3 characters"
+            );
+        }
+
+        User teacher = course.getTeacher();
+
+        Question question = questionMapper.toEntity(
+                request,
+                course,
+                teacher
+        );
+
+        Question savedQuestion = questionRepository.save(question);
+
+        return questionMapper.toResponse(
+                savedQuestion,
+                List.of()
         );
     }
 }

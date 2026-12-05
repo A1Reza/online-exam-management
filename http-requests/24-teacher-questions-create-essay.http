@@ -1,0 +1,250 @@
+# Create Essay Question
+# Select environment: local
+# Run requests individually.
+#
+# examCourseId: course assigned to teacherUsername
+# foreignCourseId: course assigned to otherTeacherUsername
+# missingId: a non-existing course ID
+
+
+### Create Essay - Success
+# Expected: 201 Created
+# type = ESSAY, options = []
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java OOP Principles",
+  "questionText": "Explain the four main principles of object-oriented programming and provide an example for each."
+}
+
+
+### Create Another Essay - Success
+# Expected: 201 Created
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Exception Handling",
+  "questionText": "Explain the difference between checked and unchecked exceptions in Java."
+}
+
+
+### Create Essay - Persian Text
+# Expected: 201 Created
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "مفاهیم برنامه نویسی شی گرا",
+  "questionText": "چهار اصل برنامه نویسی شی گرا را توضیح دهید و برای هر کدام یک مثال بنویسید."
+}
+
+
+### Create Essay - Second Teacher Own Course
+# Expected: 201 Created
+POST {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/questions/essay
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Database Normalization",
+  "questionText": "Explain the first three normal forms in relational database design."
+}
+
+
+### Create Essay - Empty Title
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "",
+  "questionText": "Explain the concept of inheritance in Java."
+}
+
+
+### Create Essay - Blank Title
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "   ",
+  "questionText": "Explain polymorphism."
+}
+
+
+### Create Essay - Short Title
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "AB",
+  "questionText": "Explain encapsulation."
+}
+
+
+### Create Essay - Short Title After Trim
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "  A  ",
+  "questionText": "Explain abstraction."
+}
+
+
+### Create Essay - Missing Title
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionText": "Explain the difference between an interface and an abstract class."
+}
+
+
+### Create Essay - Empty Question Text
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Empty Question Text",
+  "questionText": ""
+}
+
+
+### Create Essay - Blank Question Text
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Blank Question Text",
+  "questionText": "    "
+}
+
+
+### Create Essay - Missing Question Text
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Missing Question Text"
+}
+
+
+### Create Essay - Empty Body
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### Create Essay - Course Not Found
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/teacher/courses/{{missingId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unknown Course Question",
+  "questionText": "Explain Java garbage collection."
+}
+
+
+### Create Essay - Another Teacher's Course
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthorized Course Question",
+  "questionText": "Explain Java interfaces."
+}
+
+
+### Create Essay - No Authentication
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthenticated Question",
+  "questionText": "Explain dependency injection."
+}
+
+
+### Create Essay - Wrong Password
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{teacherUsername}} incorrect-password
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Wrong Password Question",
+  "questionText": "Explain REST principles."
+}
+
+
+### Create Essay - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student must be APPROVED.
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Student Unauthorized Question",
+  "questionText": "Explain Java streams."
+}
+
+
+### Create Essay - ADMIN Access Denied
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Admin Unauthorized Question",
+  "questionText": "Explain Java collections."
+}

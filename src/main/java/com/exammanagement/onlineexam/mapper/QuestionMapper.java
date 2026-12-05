@@ -1,5 +1,6 @@
 package com.exammanagement.onlineexam.mapper;
 
+import com.exammanagement.onlineexam.dto.request.CreateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.CreateMultipleChoiceQuestionRequest;
 import com.exammanagement.onlineexam.dto.response.QuestionResponse;
 import com.exammanagement.onlineexam.entity.Course;
@@ -29,6 +30,24 @@ public class QuestionMapper {
         question.setTitle(request.title().trim());
         question.setQuestionText(request.questionText().trim());
         question.setType(QuestionType.MULTIPLE_CHOICE);
+
+        question.setCourse(course);
+        question.setCreatedByTeacher(teacher);
+
+        return question;
+    }
+
+    public Question toEntity(
+            CreateEssayQuestionRequest request,
+            Course course,
+            User teacher
+    ) {
+
+        Question question = new Question();
+
+        question.setTitle(request.title().trim());
+        question.setQuestionText(request.questionText().trim());
+        question.setType(QuestionType.ESSAY);
 
         question.setCourse(course);
         question.setCreatedByTeacher(teacher);
