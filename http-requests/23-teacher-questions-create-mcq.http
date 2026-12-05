@@ -1,0 +1,522 @@
+# Create Multiple-Choice Question
+# Select environment: local
+# Run requests individually.
+#
+# examCourseId: course assigned to teacherUsername
+# foreignCourseId: course assigned to otherTeacherUsername
+# missingId: non-existing course ID
+#
+# Reusing existing course variables from Phase B.
+
+
+### Create MCQ - Four Options
+# Expected: 201 Created
+# Exactly one correct option
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Inheritance",
+  "questionText": "Which keyword is used for class inheritance in Java?",
+  "options": [
+    {
+      "optionText": "this",
+      "correct": false
+    },
+    {
+      "optionText": "extends",
+      "correct": true
+    },
+    {
+      "optionText": "super",
+      "correct": false
+    },
+    {
+      "optionText": "implements",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - Two Options
+# Expected: 201 Created
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Boolean",
+  "questionText": "Is Java a statically typed language?",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - Six Options
+# Expected: 201 Created
+# Proves that options are not limited to four.
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "HTTP Methods",
+  "questionText": "Which HTTP method is commonly used to create resources?",
+  "options": [
+    {
+      "optionText": "GET",
+      "correct": false
+    },
+    {
+      "optionText": "POST",
+      "correct": true
+    },
+    {
+      "optionText": "DELETE",
+      "correct": false
+    },
+    {
+      "optionText": "HEAD",
+      "correct": false
+    },
+    {
+      "optionText": "OPTIONS",
+      "correct": false
+    },
+    {
+      "optionText": "TRACE",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - Second Teacher Own Course
+# Expected: 201 Created
+# The second teacher must be APPROVED.
+POST {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/questions/multiple-choice
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Programming Fundamentals",
+  "questionText": "Which data type stores true or false?",
+  "options": [
+    {
+      "optionText": "boolean",
+      "correct": true
+    },
+    {
+      "optionText": "int",
+      "correct": false
+    },
+    {
+      "optionText": "double",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - No Correct Option
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "No Correct Answer",
+  "questionText": "Which option is correct?",
+  "options": [
+    {
+      "optionText": "Option A",
+      "correct": false
+    },
+    {
+      "optionText": "Option B",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - Two Correct Options
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Two Correct Answers",
+  "questionText": "Choose the correct option.",
+  "options": [
+    {
+      "optionText": "Option A",
+      "correct": true
+    },
+    {
+      "optionText": "Option B",
+      "correct": true
+    },
+    {
+      "optionText": "Option C",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - Empty Options
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Empty Options",
+  "questionText": "There are no options.",
+  "options": []
+}
+
+
+### Create MCQ - Only One Option
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Only One Option",
+  "questionText": "This question has one option.",
+  "options": [
+    {
+      "optionText": "Only choice",
+      "correct": true
+    }
+  ]
+}
+
+
+### Create MCQ - Missing Options
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Missing Options",
+  "questionText": "Options are required."
+}
+
+
+### Create MCQ - Null Option Element
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Null Option",
+  "questionText": "One item in the options list is null.",
+  "options": [
+    null,
+    {
+      "optionText": "Option B",
+      "correct": true
+    }
+  ]
+}
+
+
+### Create MCQ - Blank Option Text
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Blank Option Text",
+  "questionText": "One option is blank.",
+  "options": [
+    {
+      "optionText": "   ",
+      "correct": true
+    },
+    {
+      "optionText": "Valid text",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - Missing Correct Flag
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Missing Correct Flag",
+  "questionText": "One option is missing its correct flag.",
+  "options": [
+    {
+      "optionText": "Option A"
+    },
+    {
+      "optionText": "Option B",
+      "correct": true
+    }
+  ]
+}
+
+
+### Create MCQ - Null Correct Flag
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Null Correct Flag",
+  "questionText": "Correct flag cannot be null.",
+  "options": [
+    {
+      "optionText": "Option A",
+      "correct": null
+    },
+    {
+      "optionText": "Option B",
+      "correct": true
+    }
+  ]
+}
+
+
+### Create MCQ - Blank Title
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "   ",
+  "questionText": "This question has a blank title.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - Short Title After Trim
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "  A  ",
+  "questionText": "The title becomes too short after trim.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - Blank Question Text
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Blank Question Body",
+  "questionText": "",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - Missing Course
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/teacher/courses/{{missingId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Missing Course",
+  "questionText": "This course does not exist.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - Another Teacher's Course
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthorized Course",
+  "questionText": "Teacher cannot add questions to another course.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - No Authentication
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "No Authentication",
+  "questionText": "This request must be denied.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - Wrong Password
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{teacherUsername}} incorrect-password
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Wrong Password",
+  "questionText": "This request must be denied.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - STUDENT Access Denied
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Student Unauthorized",
+  "questionText": "Students cannot create questions.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### Create MCQ - ADMIN Access Denied
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Admin Unauthorized",
+  "questionText": "Admin cannot use the teacher question API.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
