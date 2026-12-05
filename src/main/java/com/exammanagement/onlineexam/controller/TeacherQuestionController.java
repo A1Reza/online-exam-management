@@ -7,6 +7,7 @@ import com.exammanagement.onlineexam.dto.response.QuestionResponse;
 import com.exammanagement.onlineexam.service.TeacherQuestionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -20,6 +21,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping(
@@ -81,7 +84,6 @@ public class TeacherQuestionController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<QuestionResponse> createMultipleChoiceQuestion(
-
             @Parameter(
                     description = "Assigned course ID",
                     example = "5"
@@ -154,7 +156,6 @@ public class TeacherQuestionController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<QuestionResponse> createEssayQuestion(
-
             @Parameter(
                     description = "Assigned course ID",
                     example = "5"
@@ -177,5 +178,61 @@ public class TeacherQuestionController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @Operation(
+            summary = "Get questions created by me in a course",
+            description = "List multiple-choice and essay questions created by the authenticated teacher in an assigned course"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Questions retrieved successfully",
+                    content = @Content(
+                            array = @ArraySchema(
+                                    schema = @Schema(
+                                            implementation = QuestionResponse.class
+                                    )
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course not found or not assigned to teacher",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @GetMapping
+    public ResponseEntity<List<QuestionResponse>> getMyQuestions(
+            @Parameter(
+                    description = "Assigned course ID",
+                    example = "5"
+            )
+            @PathVariable("courseId") Long courseId,
+
+            Authentication authentication
+    ) {
+
+        List<QuestionResponse> questions =
+                teacherQuestionService.getCreatedQuestions(
+                        courseId,
+                        authentication.getName()
+                );
+
+        return ResponseEntity.ok(questions);
     }
 }

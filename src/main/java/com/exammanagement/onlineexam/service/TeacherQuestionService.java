@@ -4,6 +4,8 @@ import com.exammanagement.onlineexam.dto.request.CreateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.CreateMultipleChoiceQuestionRequest;
 import com.exammanagement.onlineexam.dto.response.QuestionResponse;
 
+import java.util.List;
+
 public interface TeacherQuestionService {
 
     QuestionResponse createMultipleChoiceQuestion(
@@ -16,5 +18,10 @@ public interface TeacherQuestionService {
             Long courseId,
             String authenticatedUsername,
             CreateEssayQuestionRequest request
+    );
+
+    List<QuestionResponse> getCreatedQuestions(
+            Long courseId,
+            String authenticatedUsername
     );
 }

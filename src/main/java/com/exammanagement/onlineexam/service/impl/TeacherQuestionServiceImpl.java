@@ -6,6 +6,7 @@ import com.exammanagement.onlineexam.dto.response.QuestionResponse;
 import com.exammanagement.onlineexam.entity.Course;
 import com.exammanagement.onlineexam.entity.Question;
 import com.exammanagement.onlineexam.entity.QuestionOption;
+import com.exammanagement.onlineexam.entity.QuestionType;
 import com.exammanagement.onlineexam.entity.User;
 import com.exammanagement.onlineexam.mapper.QuestionMapper;
 import com.exammanagement.onlineexam.mapper.QuestionOptionMapper;
@@ -20,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -136,5 +139,64 @@ public class TeacherQuestionServiceImpl
                 savedQuestion,
                 List.of()
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<QuestionResponse> getCreatedQuestions(
+            Long courseId,
+            String authenticatedUsername
+    ) {
+
+        courseRepository
+                .findByIdAndTeacher_Username(
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found or not assigned to you"
+                ));
+
+        List<Question> questions = questionRepository
+                .findAllByCourse_IdAndCreatedByTeacher_UsernameOrderByIdAsc(
+                        courseId,
+                        authenticatedUsername
+                );
+
+        if (questions.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> questionIds = questions.stream()
+                .map(Question::getId)
+                .toList();
+
+        List<QuestionOption> options = questionOptionRepository
+                .findAllByQuestion_IdInOrderByIdAsc(questionIds);
+
+        Map<Long, List<QuestionOption>> optionsByQuestionId =
+                options.stream()
+                        .collect(Collectors.groupingBy(
+                                option -> option.getQuestion().getId()
+                        ));
+
+        return questions.stream()
+                .map(question -> {
+
+                    List<QuestionOption> questionOptions =
+                            question.getType() == QuestionType.ESSAY
+                                    ? List.of()
+                                    : optionsByQuestionId.getOrDefault(
+                                    question.getId(),
+                                    List.of()
+                            );
+
+                    return questionMapper.toResponse(
+                            question,
+                            questionOptions
+                    );
+                })
+                .toList();
     }
 }

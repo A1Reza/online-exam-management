@@ -1,0 +1,95 @@
+# List Teacher Question Bank
+# Select environment: local
+# All requests are read-only.
+# Run requests individually.
+#
+# examCourseId: a course assigned to teacherUsername
+#              containing MCQ and ESSAY questions
+# foreignCourseId: a course assigned to otherTeacherUsername
+# emptyQuestionCourseId: a course assigned to teacherUsername
+#                        where this teacher has created no questions
+# missingId: a non-existing course ID
+
+
+### Get My Question Bank - Success
+# Expected: 200 OK
+# Must return only questions created by this teacher.
+# MCQ questions include options and correct flags.
+# ESSAY questions have options = [].
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Get Empty Question Bank
+# Expected: 200 OK with []
+# Use an assigned course without questions created by this teacher.
+GET {{baseUrl}}/api/teacher/courses/{{emptyQuestionCourseId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Get Second Teacher's Own Question Bank
+# Expected: 200 OK
+# Returns only questions created by otherTeacherUsername.
+GET {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/questions
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### Get Questions - Course Not Found
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{missingId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Get Questions - Another Teacher's Course
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### Get Questions - Second Teacher Cannot Access First Teacher's Course
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### Get Questions - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Accept: application/json
+
+
+### Get Questions - Wrong Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{teacherUsername}} incorrect-password
+Accept: application/json
+
+
+### Get Questions - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student account must be APPROVED.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### Get Questions - ADMIN Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### Get My Question Bank Again
+# Expected: 200 OK
+# Same data as the first successful GET if nothing changed.
+# Confirms that this API does not modify questions.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
