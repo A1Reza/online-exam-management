@@ -2,6 +2,7 @@ package com.exammanagement.onlineexam.service;
 
 import com.exammanagement.onlineexam.dto.request.CreateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.CreateMultipleChoiceQuestionRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.UpdateMultipleChoiceQuestionRequest;
 import com.exammanagement.onlineexam.dto.response.QuestionResponse;
 
@@ -31,5 +32,12 @@ public interface TeacherQuestionService {
             Long questionId,
             String authenticatedUsername,
             UpdateMultipleChoiceQuestionRequest request
+    );
+
+    QuestionResponse updateEssayQuestion(
+            Long courseId,
+            Long questionId,
+            String authenticatedUsername,
+            UpdateEssayQuestionRequest request
     );
 }

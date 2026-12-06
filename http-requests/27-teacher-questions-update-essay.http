@@ -1,0 +1,305 @@
+# Update Essay Question
+# Select environment: local
+# Run requests individually.
+#
+# examCourseId: course assigned to teacherUsername
+# essayQuestionId: ESSAY created by teacherUsername
+# updateMcqQuestionId: MCQ created by teacherUsername
+# foreignCourseId: course assigned to otherTeacherUsername
+# otherEssayQuestionId: ESSAY created by the second teacher
+# missingId: a non-existing ID
+
+
+### 01 - Update Essay - Success
+# Expected: 200 OK
+# type = ESSAY
+# options = []
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java OOP Principles - Updated",
+  "questionText": "Explain encapsulation, inheritance, polymorphism and abstraction. Provide a Java example for each."
+}
+
+
+### 02 - Update Essay - Same Data Again
+# Expected: 200 OK
+# The question ID must remain unchanged.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java OOP Principles - Updated",
+  "questionText": "Explain encapsulation, inheritance, polymorphism and abstraction. Provide a Java example for each."
+}
+
+
+### 03 - Update Essay - Persian Text
+# Expected: 200 OK
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "اصول برنامه نویسی شی گرا",
+  "questionText": "چهار اصل برنامه نویسی شی گرا را توضیح دهید و برای هر کدام مثالی به زبان جاوا بنویسید."
+}
+
+
+### 04 - Update Essay - Empty Title
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "",
+  "questionText": "Explain encapsulation."
+}
+
+
+### 05 - Update Essay - Blank Title
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "   ",
+  "questionText": "Explain inheritance."
+}
+
+
+### 06 - Update Essay - Short Title
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "AB",
+  "questionText": "Explain polymorphism."
+}
+
+
+### 07 - Update Essay - Short Title After Trim
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "  A  ",
+  "questionText": "Explain abstraction."
+}
+
+
+### 08 - Update Essay - Missing Title
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionText": "Explain interfaces and abstract classes."
+}
+
+
+### 09 - Update Essay - Empty Question Text
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Empty Question Text",
+  "questionText": ""
+}
+
+
+### 10 - Update Essay - Blank Question Text
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Blank Question Text",
+  "questionText": "     "
+}
+
+
+### 11 - Update Essay - Missing Question Text
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Missing Question Text"
+}
+
+
+### 12 - Update Essay - Empty Body
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### 13 - Update Essay - Question Not Found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{missingId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unknown Essay Question",
+  "questionText": "This essay question does not exist."
+}
+
+
+### 14 - Update Essay - Course Not Found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{missingId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unknown Course Question",
+  "questionText": "This course does not exist."
+}
+
+
+### 15 - Update Essay - Wrong Question Type
+# Expected: 404 Not Found
+# An MCQ cannot be updated via the ESSAY endpoint.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Incorrect Question Type",
+  "questionText": "This is actually a multiple-choice question."
+}
+
+
+### 16 - Update Essay - Another Teacher's Course
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/questions/essay/{{otherEssayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthorized Essay Update",
+  "questionText": "This essay belongs to another teacher."
+}
+
+
+### 17 - Update Essay - Question From Another Course
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{otherEssayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Incorrect Course Question",
+  "questionText": "This essay belongs to another course."
+}
+
+
+### 18 - Update Essay - Second Teacher Cannot Access First Course
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthorized Teacher Update",
+  "questionText": "The second teacher must not edit this essay."
+}
+
+
+### 19 - Update Essay - No Authentication
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthenticated Update",
+  "questionText": "This request must be denied."
+}
+
+
+### 20 - Update Essay - Wrong Password
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} incorrect-password
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Wrong Password Update",
+  "questionText": "This request must be denied."
+}
+
+
+### 21 - Update Essay - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student must be APPROVED.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Student Unauthorized Update",
+  "questionText": "Students cannot update essay questions."
+}
+
+
+### 22 - Update Essay - ADMIN Access Denied
+# Expected: 403 Forbidden
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/essay/{{essayQuestionId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Admin Unauthorized Update",
+  "questionText": "Admins cannot use the teacher essay API."
+}
+
+
+### 23 - Verify Updated Essay
+# Expected: 200 OK
+# Find essayQuestionId and verify the updated values.
+# type must remain ESSAY.
+# options must remain [].
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

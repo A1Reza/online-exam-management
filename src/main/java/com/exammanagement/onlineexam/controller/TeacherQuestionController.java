@@ -2,6 +2,7 @@ package com.exammanagement.onlineexam.controller;
 
 import com.exammanagement.onlineexam.dto.request.CreateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.CreateMultipleChoiceQuestionRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.UpdateMultipleChoiceQuestionRequest;
 import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
 import com.exammanagement.onlineexam.dto.response.QuestionResponse;
@@ -39,7 +40,7 @@ public class TeacherQuestionController {
 
     @Operation(
             summary = "Create a multiple-choice question",
-            description = "Create a multiple-choice question with exactly one correct option"
+            description = "Create an MCQ with exactly one correct option"
     )
     @ApiResponses({
             @ApiResponse(
@@ -62,22 +63,15 @@ public class TeacherQuestionController {
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description = "Authentication required",
-                    content = @Content
+                    description = "Authentication required"
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "Access denied",
-                    content = @Content
+                    description = "Access denied"
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Course not found or not assigned to teacher",
-                    content = @Content(
-                            schema = @Schema(
-                                    implementation = ApiErrorResponse.class
-                            )
-                    )
+                    description = "Course not found or not assigned"
             )
     })
     @PostMapping(
@@ -123,31 +117,19 @@ public class TeacherQuestionController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Invalid question data",
-                    content = @Content(
-                            schema = @Schema(
-                                    implementation = ApiErrorResponse.class
-                            )
-                    )
+                    description = "Invalid question data"
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description = "Authentication required",
-                    content = @Content
+                    description = "Authentication required"
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "Access denied",
-                    content = @Content
+                    description = "Access denied"
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Course not found or not assigned to teacher",
-                    content = @Content(
-                            schema = @Schema(
-                                    implementation = ApiErrorResponse.class
-                            )
-                    )
+                    description = "Course not found or not assigned"
             )
     })
     @PostMapping(
@@ -178,7 +160,7 @@ public class TeacherQuestionController {
 
     @Operation(
             summary = "Get questions created by me",
-            description = "List my multiple-choice and essay questions in an assigned course"
+            description = "List my MCQ and essay questions in an assigned course"
     )
     @ApiResponses({
             @ApiResponse(
@@ -194,22 +176,15 @@ public class TeacherQuestionController {
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description = "Authentication required",
-                    content = @Content
+                    description = "Authentication required"
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "Access denied",
-                    content = @Content
+                    description = "Access denied"
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Course not found or not assigned to teacher",
-                    content = @Content(
-                            schema = @Schema(
-                                    implementation = ApiErrorResponse.class
-                            )
-                    )
+                    description = "Course not found or not assigned"
             )
     })
     @GetMapping
@@ -232,12 +207,12 @@ public class TeacherQuestionController {
 
     @Operation(
             summary = "Update a multiple-choice question",
-            description = "Update my multiple-choice question and its complete option list"
+            description = "Update my MCQ and its complete option list"
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Question updated successfully",
+                    description = "MCQ updated successfully",
                     content = @Content(
                             schema = @Schema(
                                     implementation = QuestionResponse.class
@@ -246,31 +221,19 @@ public class TeacherQuestionController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Invalid question data, option IDs, or correct answers",
-                    content = @Content(
-                            schema = @Schema(
-                                    implementation = ApiErrorResponse.class
-                            )
-                    )
+                    description = "Invalid question or option data"
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description = "Authentication required",
-                    content = @Content
+                    description = "Authentication required"
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "Access denied",
-                    content = @Content
+                    description = "Access denied"
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Course or multiple-choice question not found or not owned by teacher",
-                    content = @Content(
-                            schema = @Schema(
-                                    implementation = ApiErrorResponse.class
-                            )
-                    )
+                    description = "MCQ or course not found or not owned"
             )
     })
     @PutMapping(
@@ -293,6 +256,77 @@ public class TeacherQuestionController {
 
         QuestionResponse response =
                 teacherQuestionService.updateMultipleChoiceQuestion(
+                        courseId,
+                        questionId,
+                        authentication.getName(),
+                        request
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "Update an essay question",
+            description = "Update the title and text of an essay question created by the authenticated teacher in an assigned course"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Essay question updated successfully",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = QuestionResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid essay question data",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Essay question or course not found or not owned by teacher",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @PutMapping(
+            path = "/essay/{questionId}",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<QuestionResponse> updateEssayQuestion(
+
+            @Parameter(description = "Assigned course ID", example = "5")
+            @PathVariable("courseId") Long courseId,
+
+            @Parameter(description = "Essay question ID", example = "8")
+            @PathVariable("questionId") Long questionId,
+
+            @Valid @RequestBody UpdateEssayQuestionRequest request,
+
+            Authentication authentication
+    ) {
+
+        QuestionResponse response =
+                teacherQuestionService.updateEssayQuestion(
                         courseId,
                         questionId,
                         authentication.getName(),

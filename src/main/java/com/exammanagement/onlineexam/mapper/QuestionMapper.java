@@ -2,6 +2,7 @@ package com.exammanagement.onlineexam.mapper;
 
 import com.exammanagement.onlineexam.dto.request.CreateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.CreateMultipleChoiceQuestionRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.UpdateMultipleChoiceQuestionRequest;
 import com.exammanagement.onlineexam.dto.response.QuestionResponse;
 import com.exammanagement.onlineexam.entity.Course;
@@ -58,6 +59,15 @@ public class QuestionMapper {
 
     public void updateEntity(
             UpdateMultipleChoiceQuestionRequest request,
+            Question question
+    ) {
+
+        question.setTitle(request.title().trim());
+        question.setQuestionText(request.questionText().trim());
+    }
+
+    public void updateEntity(
+            UpdateEssayQuestionRequest request,
             Question question
     ) {
 

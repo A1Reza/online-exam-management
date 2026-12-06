@@ -2,6 +2,7 @@ package com.exammanagement.onlineexam.service.impl;
 
 import com.exammanagement.onlineexam.dto.request.CreateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.CreateMultipleChoiceQuestionRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.UpdateMultipleChoiceQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.UpdateQuestionOptionRequest;
 import com.exammanagement.onlineexam.dto.response.QuestionResponse;
@@ -215,7 +216,6 @@ public class TeacherQuestionServiceImpl
             UpdateMultipleChoiceQuestionRequest request
     ) {
 
-        //Verify current course ownership.
         courseRepository
                 .findByIdAndTeacher_Username(
                         courseId,
@@ -226,7 +226,6 @@ public class TeacherQuestionServiceImpl
                         "Course not found or not assigned to you"
                 ));
 
-        //Verify question ownership and type.
         Question question = questionRepository
                 .findByIdAndCourse_IdAndCreatedByTeacher_UsernameAndType(
                         questionId,
@@ -258,7 +257,6 @@ public class TeacherQuestionServiceImpl
             );
         }
 
-        //Load existing options in one query.
         List<QuestionOption> existingOptions =
                 questionOptionRepository
                         .findAllByQuestion_IdInOrderByIdAsc(
@@ -275,7 +273,6 @@ public class TeacherQuestionServiceImpl
         Set<Long> retainedOptionIds = new HashSet<>();
         List<QuestionOption> updatedOptions = new ArrayList<>();
 
-        //Update existing options or create new ones.
         for (UpdateQuestionOptionRequest optionRequest
                 : request.options()) {
 
@@ -317,7 +314,6 @@ public class TeacherQuestionServiceImpl
             updatedOptions.add(existingOption);
         }
 
-        //Options omitted from the PUT request are removed.
         List<QuestionOption> removedOptions = existingOptions
                 .stream()
                 .filter(option ->
@@ -337,6 +333,59 @@ public class TeacherQuestionServiceImpl
         return questionMapper.toResponse(
                 savedQuestion,
                 savedOptions
+        );
+    }
+
+    @Override
+    @Transactional
+    public QuestionResponse updateEssayQuestion(
+            Long courseId,
+            Long questionId,
+            String authenticatedUsername,
+            UpdateEssayQuestionRequest request
+    ) {
+
+        //Verify current teacher owns the course.
+        courseRepository
+                .findByIdAndTeacher_Username(
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found or not assigned to you"
+                ));
+
+        //Verify question ownership and ESSAY type.
+        Question question = questionRepository
+                .findByIdAndCourse_IdAndCreatedByTeacher_UsernameAndType(
+                        questionId,
+                        courseId,
+                        authenticatedUsername,
+                        QuestionType.ESSAY
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Essay question not found or not owned by you"
+                ));
+
+        //Validate the trimmed title.
+        if (request.title().trim().length() < 3) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Question title must contain at least 3 characters"
+            );
+        }
+
+        //Update only the allowed fields.
+        questionMapper.updateEntity(request, question);
+
+        Question savedQuestion = questionRepository.save(question);
+
+        //Essay questions have no options.
+        return questionMapper.toResponse(
+                savedQuestion,
+                List.of()
         );
     }
 }

@@ -29,7 +29,7 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
                     "createdByTeacher"
             }
     )
-    Optional<Question> findByIdAndCourse_IdAndCreatedByTeacher_UsernameAndType(
+    Optional<Question> findByIdAndCourse_IdAndCreatedByTeacher_UsernameAndType( //Derived Query
             Long questionId,
             Long courseId,
             String username,
