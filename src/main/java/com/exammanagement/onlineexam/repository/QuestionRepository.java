@@ -29,10 +29,22 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
                     "createdByTeacher"
             }
     )
-    Optional<Question> findByIdAndCourse_IdAndCreatedByTeacher_UsernameAndType( //Derived Query
+    Optional<Question> findByIdAndCourse_IdAndCreatedByTeacher_UsernameAndType(
             Long questionId,
             Long courseId,
             String username,
             QuestionType type
+    );
+
+    @EntityGraph(
+            attributePaths = {
+                    "course",
+                    "createdByTeacher"
+            }
+    )
+    Optional<Question> findByIdAndCourse_IdAndCreatedByTeacher_Username(
+            Long questionId,
+            Long courseId,
+            String username
     );
 }

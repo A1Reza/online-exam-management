@@ -1,0 +1,132 @@
+# Delete Questions
+# Environment: local
+# Run requests individually.
+#
+# deleteMcqQuestionId: test MCQ owned by teacherUsername
+# deleteEssayQuestionId: test ESSAY owned by teacherUsername
+# examCourseId: course assigned to teacherUsername
+# foreignCourseId: course assigned to otherTeacherUsername
+# otherMcqQuestionId: MCQ created in foreignCourseId
+# missingId: non-existing ID
+#
+# IMPORTANT: Successful DELETE requests are destructive.
+
+
+### 01 - List Questions Before Deletion
+# Expected: 200 OK
+# Both test questions should be visible.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 02 - Delete Question - Course Not Found
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{missingId}}/questions/{{deleteMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 03 - Delete Question - Question Not Found
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{missingId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 04 - Delete Question - Another Teacher's Course
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/questions/{{otherMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 05 - Delete Question - Wrong Course ID
+# Expected: 404 Not Found
+# Question belongs to foreignCourseId.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{otherMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 06 - Delete Question - Second Teacher Unauthorized
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{deleteMcqQuestionId}}
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 07 - Delete Question - No Authentication
+# Expected: 401 Unauthorized
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{deleteMcqQuestionId}}
+Accept: application/json
+
+
+### 08 - Delete Question - Wrong Password
+# Expected: 401 Unauthorized
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{deleteMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} incorrect-password
+Accept: application/json
+
+
+### 09 - Delete Question - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student account must be APPROVED.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{deleteMcqQuestionId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 10 - Delete Question - ADMIN Access Denied
+# Expected: 403 Forbidden
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{deleteMcqQuestionId}}
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 11 - Delete Multiple-Choice Question - Success
+# Expected: 204 No Content
+# WARNING: Question and all its options are deleted.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{deleteMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 12 - Delete Same MCQ Again
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{deleteMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 13 - Verify MCQ Deletion
+# Expected: 200 OK
+# Deleted MCQ must not appear.
+# Other questions must still exist.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 14 - Delete Essay Question - Success
+# Expected: 204 No Content
+# WARNING: Essay question is permanently deleted.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{deleteEssayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 15 - Delete Same Essay Again
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{deleteEssayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 16 - Verify Question Bank After Deletion
+# Expected: 200 OK
+# Both deleted questions must be absent.
+# Remaining questions must be unchanged.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

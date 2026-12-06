@@ -345,7 +345,6 @@ public class TeacherQuestionServiceImpl
             UpdateEssayQuestionRequest request
     ) {
 
-        //Verify current teacher owns the course.
         courseRepository
                 .findByIdAndTeacher_Username(
                         courseId,
@@ -356,7 +355,6 @@ public class TeacherQuestionServiceImpl
                         "Course not found or not assigned to you"
                 ));
 
-        //Verify question ownership and ESSAY type.
         Question question = questionRepository
                 .findByIdAndCourse_IdAndCreatedByTeacher_UsernameAndType(
                         questionId,
@@ -369,7 +367,6 @@ public class TeacherQuestionServiceImpl
                         "Essay question not found or not owned by you"
                 ));
 
-        //Validate the trimmed title.
         if (request.title().trim().length() < 3) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -377,15 +374,61 @@ public class TeacherQuestionServiceImpl
             );
         }
 
-        //Update only the allowed fields.
         questionMapper.updateEntity(request, question);
 
         Question savedQuestion = questionRepository.save(question);
 
-        //Essay questions have no options.
         return questionMapper.toResponse(
                 savedQuestion,
                 List.of()
         );
+    }
+
+    @Override
+    @Transactional
+    public void deleteQuestion(
+            Long courseId,
+            Long questionId,
+            String authenticatedUsername
+    ) {
+
+        //Verify current course ownership.
+        courseRepository
+                .findByIdAndTeacher_Username(
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found or not assigned to you"
+                ));
+
+        //Verify the question belongs to this teacher and course.
+        Question question = questionRepository
+                .findByIdAndCourse_IdAndCreatedByTeacher_Username(
+                        questionId,
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Question not found or not created by you"
+                ));
+
+        //Load all options belonging to this question.
+        List<QuestionOption> options = questionOptionRepository
+                .findAllByQuestion_IdInOrderByIdAsc(
+                        List.of(questionId)
+                );
+
+        //Remove child records first to satisfy the foreign key.
+        if (!options.isEmpty()) {
+            questionOptionRepository.deleteAll(options);
+            questionOptionRepository.flush();
+            //We have used `flush()` to ensure that the commands to delete the options are sent to the database before the question itself is deleted.
+        }
+
+        //Delete only the question itself.
+        questionRepository.delete(question);
     }
 }

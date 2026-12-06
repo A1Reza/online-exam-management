@@ -79,7 +79,6 @@ public class TeacherQuestionController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<QuestionResponse> createMultipleChoiceQuestion(
-
             @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
@@ -137,7 +136,6 @@ public class TeacherQuestionController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<QuestionResponse> createEssayQuestion(
-
             @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
@@ -189,7 +187,6 @@ public class TeacherQuestionController {
     })
     @GetMapping
     public ResponseEntity<List<QuestionResponse>> getMyQuestions(
-
             @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
@@ -241,7 +238,6 @@ public class TeacherQuestionController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<QuestionResponse> updateMultipleChoiceQuestion(
-
             @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
@@ -267,7 +263,7 @@ public class TeacherQuestionController {
 
     @Operation(
             summary = "Update an essay question",
-            description = "Update the title and text of an essay question created by the authenticated teacher in an assigned course"
+            description = "Update my essay question title and text"
     )
     @ApiResponses({
             @ApiResponse(
@@ -290,22 +286,15 @@ public class TeacherQuestionController {
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description = "Authentication required",
-                    content = @Content
+                    description = "Authentication required"
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "Access denied",
-                    content = @Content
+                    description = "Access denied"
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Essay question or course not found or not owned by teacher",
-                    content = @Content(
-                            schema = @Schema(
-                                    implementation = ApiErrorResponse.class
-                            )
-                    )
+                    description = "Essay question or course not found or not owned"
             )
     })
     @PutMapping(
@@ -313,7 +302,6 @@ public class TeacherQuestionController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<QuestionResponse> updateEssayQuestion(
-
             @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
@@ -334,5 +322,55 @@ public class TeacherQuestionController {
                 );
 
         return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "Delete a question from my question bank",
+            description = "Delete my multiple-choice or essay question in an assigned course"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Question deleted successfully",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course or question not found or not owned by teacher",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @DeleteMapping("/{questionId}")
+    public ResponseEntity<Void> deleteQuestion(
+            @Parameter(description = "Assigned course ID", example = "5")
+            @PathVariable("courseId") Long courseId,
+
+            @Parameter(description = "Question ID", example = "1")
+            @PathVariable("questionId") Long questionId,
+
+            Authentication authentication
+    ) {
+
+        teacherQuestionService.deleteQuestion(
+                courseId,
+                questionId,
+                authentication.getName()
+        );
+
+        return ResponseEntity.noContent().build();
     }
 }

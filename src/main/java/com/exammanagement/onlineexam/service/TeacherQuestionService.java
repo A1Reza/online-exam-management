@@ -40,4 +40,10 @@ public interface TeacherQuestionService {
             String authenticatedUsername,
             UpdateEssayQuestionRequest request
     );
+
+    void deleteQuestion(
+            Long courseId,
+            Long questionId,
+            String authenticatedUsername
+    );
 }
