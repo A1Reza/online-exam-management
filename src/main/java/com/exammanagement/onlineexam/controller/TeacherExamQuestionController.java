@@ -1,0 +1,121 @@
+package com.exammanagement.onlineexam.controller;
+
+import com.exammanagement.onlineexam.dto.request.AddExamQuestionRequest;
+import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
+import com.exammanagement.onlineexam.dto.response.ExamQuestionResponse;
+import com.exammanagement.onlineexam.service.TeacherExamQuestionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(
+        path = "/api/teacher/courses/{courseId}/exams/{examId}/questions",
+        produces = MediaType.APPLICATION_JSON_VALUE
+)
+@RequiredArgsConstructor
+@Tag(name = "Teacher - Exam Questions")
+@SecurityRequirement(name = "basicAuth")
+public class TeacherExamQuestionController {
+
+    private final TeacherExamQuestionService teacherExamQuestionService;
+
+    @Operation(
+            summary = "Add a question to an exam",
+            description = "Attach a question from the teacher's question bank to an exam in the same assigned course and set its points"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Question added to exam successfully",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ExamQuestionResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid question ID or points",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course, exam or question not found or not owned by teacher",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Question is already assigned to this exam",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @PostMapping(
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<ExamQuestionResponse> addQuestionToExam(
+
+            @Parameter(
+                    description = "Assigned course ID",
+                    example = "5"
+            )
+            @PathVariable("courseId") Long courseId,
+
+            @Parameter(
+                    description = "Exam ID",
+                    example = "10"
+            )
+            @PathVariable("examId") Long examId,
+
+            @Valid @RequestBody AddExamQuestionRequest request,
+
+            Authentication authentication
+    ) {
+
+        ExamQuestionResponse response =
+                teacherExamQuestionService.addQuestionToExam(
+                        courseId,
+                        examId,
+                        authentication.getName(),
+                        request
+                );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+}

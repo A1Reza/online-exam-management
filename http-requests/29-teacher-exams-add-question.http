@@ -1,0 +1,293 @@
+# Add Question to Exam
+# Environment: local
+# Run requests individually.
+#
+# addQuestionExamId: first exam owned by teacherUsername
+# addQuestionSecondExamId: different exam, same teacher and course
+# addQuestionMcqId: MCQ created by teacherUsername in examCourseId
+# addQuestionEssayId: ESSAY created by teacherUsername in examCourseId
+# foreignExamId: exam belonging to another teacher/course
+# otherMcqQuestionId: MCQ belonging to another teacher/course
+#
+# Run successful inserts only once per exam/question pair.
+
+
+### 01 - Add MCQ to Exam - Success
+# Expected: 201 Created
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 5.50
+}
+
+
+### 02 - Add Same MCQ Again - Duplicate
+# Expected: 409 Conflict
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 8.00
+}
+
+
+### 03 - Add Essay to Same Exam - Success
+# Expected: 201 Created
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionEssayId}},
+  "points": 10.00
+}
+
+
+### 04 - Reuse MCQ in Another Exam - Success
+# Expected: 201 Created
+# Same question may have a different score in another exam.
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionSecondExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 2.25
+}
+
+
+### 05 - Another Teacher's Question
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{otherMcqQuestionId}},
+  "points": 5.00
+}
+
+
+### 06 - Exam Belongs to Another Course
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{foreignExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 3.00
+}
+
+
+### 07 - Another Teacher Cannot Access Course
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 3.00
+}
+
+
+### 08 - Exam Not Found
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{missingId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 5.00
+}
+
+
+### 09 - Question Not Found
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{missingId}},
+  "points": 5.00
+}
+
+
+### 10 - Course Not Found
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/teacher/courses/{{missingId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 5.00
+}
+
+
+### 11 - Missing Question ID
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 5.00
+}
+
+
+### 12 - Zero Question ID
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": 0,
+  "points": 5.00
+}
+
+
+### 13 - Missing Points
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}}
+}
+
+
+### 14 - Zero Points
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 0
+}
+
+
+### 15 - Negative Points
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": -2.50
+}
+
+
+### 16 - Too Many Decimal Places
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 1.234
+}
+
+
+### 17 - Too Many Integer Digits
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 123456789.00
+}
+
+
+### 18 - Empty Request
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### 19 - No Authentication
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 5.00
+}
+
+
+### 20 - Wrong Password
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} incorrect-password
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 5.00
+}
+
+
+### 21 - STUDENT Access Denied
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 5.00
+}
+
+
+### 22 - ADMIN Access Denied
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": {{addQuestionMcqId}},
+  "points": 5.00
+}
