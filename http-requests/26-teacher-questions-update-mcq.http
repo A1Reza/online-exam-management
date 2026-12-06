@@ -1,0 +1,641 @@
+# Update Multiple-Choice Question
+# Select environment: local
+# Run requests individually.
+#
+# updateMcqQuestionId: an MCQ created by teacherUsername
+# updateMcqOptionId1: existing option of updateMcqQuestionId
+# updateMcqOptionId2: another existing option of same question
+# otherMcqQuestionId: MCQ created by the second teacher
+# essayQuestionId: ESSAY created by the first teacher
+#
+# Start with a test MCQ containing exactly two options.
+# All PUT requests represent the COMPLETE final option list.
+
+
+### 01 - Update MCQ - Success
+# Expected: 200 OK
+# Both existing option IDs must remain unchanged.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Boolean - Updated",
+  "questionText": "Is Java a statically typed programming language?",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "No",
+      "correct": false
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "Yes",
+      "correct": true
+    }
+  ]
+}
+
+
+### 02 - Update MCQ - Same Data Again
+# Expected: 200 OK
+# The response must have the same question and option IDs.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Boolean - Updated",
+  "questionText": "Is Java a statically typed programming language?",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "No",
+      "correct": false
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "Yes",
+      "correct": true
+    }
+  ]
+}
+
+
+### 03 - Update MCQ - Add New Option
+# Expected: 200 OK
+# First two option IDs remain; third gets a new ID.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Type System",
+  "questionText": "Is Java statically or dynamically typed?",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "Dynamically typed",
+      "correct": false
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "Statically typed",
+      "correct": true
+    },
+    {
+      "optionText": "Neither",
+      "correct": false
+    }
+  ]
+}
+
+
+### 04 - Update MCQ - Remove Added Option
+# Expected: 200 OK
+# The third option from the previous test is omitted and deleted.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Type System",
+  "questionText": "Is Java statically typed?",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "No",
+      "correct": false
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "Yes",
+      "correct": true
+    }
+  ]
+}
+
+
+### 05 - Update MCQ - Switch Correct Answer
+# Expected: 200 OK
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Type System",
+  "questionText": "Which option is false about Java?",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "Java is dynamically typed",
+      "correct": true
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "Java is statically typed",
+      "correct": false
+    }
+  ]
+}
+
+
+### 06 - Update MCQ - No Correct Option
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Invalid Correct Answer",
+  "questionText": "No correct option is selected.",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "Option A",
+      "correct": false
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "Option B",
+      "correct": false
+    }
+  ]
+}
+
+
+### 07 - Update MCQ - Two Correct Options
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Invalid Multiple Answers",
+  "questionText": "Two options are incorrectly marked as correct.",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "Option A",
+      "correct": true
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "Option B",
+      "correct": true
+    }
+  ]
+}
+
+
+### 08 - Update MCQ - One Option
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Only One Option",
+  "questionText": "This update has too few options.",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "Only option",
+      "correct": true
+    }
+  ]
+}
+
+
+### 09 - Update MCQ - Empty Options
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Empty Option List",
+  "questionText": "Options cannot be empty.",
+  "options": []
+}
+
+
+### 10 - Update MCQ - Missing Options
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Missing Option List",
+  "questionText": "Options are required."
+}
+
+
+### 11 - Update MCQ - Blank Option Text
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Blank Option Text",
+  "questionText": "One option is blank.",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "   ",
+      "correct": false
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "Valid text",
+      "correct": true
+    }
+  ]
+}
+
+
+### 12 - Update MCQ - Missing Correct Flag
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Missing Correct Flag",
+  "questionText": "An option has no correct flag.",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "Option A"
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "Option B",
+      "correct": true
+    }
+  ]
+}
+
+
+### 13 - Update MCQ - Duplicate Option ID
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Duplicate Option IDs",
+  "questionText": "Same existing option ID is used twice.",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "First occurrence",
+      "correct": true
+    },
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "Second occurrence",
+      "correct": false
+    }
+  ]
+}
+
+
+### 14 - Update MCQ - Unknown Option ID
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unknown Option ID",
+  "questionText": "One option ID does not belong to this question.",
+  "options": [
+    {
+      "id": {{missingId}},
+      "optionText": "Invalid existing option",
+      "correct": false
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "Valid option",
+      "correct": true
+    }
+  ]
+}
+
+
+### 15 - Update MCQ - Negative Option ID
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Negative Option ID",
+  "questionText": "Option ID cannot be negative.",
+  "options": [
+    {
+      "id": -1,
+      "optionText": "Invalid ID",
+      "correct": false
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "Valid option",
+      "correct": true
+    }
+  ]
+}
+
+
+### 16 - Update MCQ - Short Title After Trim
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "  A  ",
+  "questionText": "This title becomes too short after trim.",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### 17 - Update MCQ - Empty Question Text
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Invalid Question Text",
+  "questionText": "",
+  "options": [
+    {
+      "id": {{updateMcqOptionId1}},
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "id": {{updateMcqOptionId2}},
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### 18 - Update MCQ - Empty Body
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### 19 - Update MCQ - Question Not Found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{missingId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unknown Question",
+  "questionText": "This question does not exist.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### 20 - Update MCQ - Course Not Found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{missingId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unknown Course",
+  "questionText": "This course does not exist.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### 21 - Update MCQ - Essay Question
+# Expected: 404 Not Found
+# An ESSAY cannot be edited through the MCQ endpoint.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{essayQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Wrong Question Type",
+  "questionText": "This is actually an essay question.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### 22 - Update MCQ - Another Teacher's Course
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/questions/multiple-choice/{{otherMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Unauthorized Question Update",
+  "questionText": "Teacher cannot edit another teacher's question.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### 23 - Update MCQ - Wrong Course ID
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{otherMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Mismatched Question Course",
+  "questionText": "This question belongs to another course.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### 24 - Update MCQ - No Authentication
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "No Authentication",
+  "questionText": "This request must be denied.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### 25 - Update MCQ - Wrong Password
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{teacherUsername}} incorrect-password
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Wrong Password",
+  "questionText": "This request must be denied.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### 26 - Update MCQ - STUDENT Access Denied
+# Expected: 403 Forbidden
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Student Unauthorized Update",
+  "questionText": "Students cannot edit question banks.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### 27 - Update MCQ - ADMIN Access Denied
+# Expected: 403 Forbidden
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/multiple-choice/{{updateMcqQuestionId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Admin Unauthorized Update",
+  "questionText": "Admin cannot edit teacher questions.",
+  "options": [
+    {
+      "optionText": "Yes",
+      "correct": true
+    },
+    {
+      "optionText": "No",
+      "correct": false
+    }
+  ]
+}
+
+
+### 28 - Verify Updated Question
+# Expected: 200 OK
+# Confirm question and option data.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

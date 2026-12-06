@@ -2,6 +2,8 @@ package com.exammanagement.onlineexam.service.impl;
 
 import com.exammanagement.onlineexam.dto.request.CreateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.CreateMultipleChoiceQuestionRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateMultipleChoiceQuestionRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateQuestionOptionRequest;
 import com.exammanagement.onlineexam.dto.response.QuestionResponse;
 import com.exammanagement.onlineexam.entity.Course;
 import com.exammanagement.onlineexam.entity.Question;
@@ -20,8 +22,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -198,5 +204,139 @@ public class TeacherQuestionServiceImpl
                     );
                 })
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public QuestionResponse updateMultipleChoiceQuestion(
+            Long courseId,
+            Long questionId,
+            String authenticatedUsername,
+            UpdateMultipleChoiceQuestionRequest request
+    ) {
+
+        //Verify current course ownership.
+        courseRepository
+                .findByIdAndTeacher_Username(
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found or not assigned to you"
+                ));
+
+        //Verify question ownership and type.
+        Question question = questionRepository
+                .findByIdAndCourse_IdAndCreatedByTeacher_UsernameAndType(
+                        questionId,
+                        courseId,
+                        authenticatedUsername,
+                        QuestionType.MULTIPLE_CHOICE
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Multiple-choice question not found or not owned by you"
+                ));
+
+        if (request.title().trim().length() < 3) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Question title must contain at least 3 characters"
+            );
+        }
+
+        long correctCount = request.options()
+                .stream()
+                .filter(option -> Boolean.TRUE.equals(option.correct()))
+                .count();
+
+        if (correctCount != 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Exactly one option must be correct"
+            );
+        }
+
+        //Load existing options in one query.
+        List<QuestionOption> existingOptions =
+                questionOptionRepository
+                        .findAllByQuestion_IdInOrderByIdAsc(
+                                List.of(questionId)
+                        );
+
+        Map<Long, QuestionOption> existingById =
+                existingOptions.stream()
+                        .collect(Collectors.toMap(
+                                QuestionOption::getId,
+                                Function.identity()
+                        ));
+
+        Set<Long> retainedOptionIds = new HashSet<>();
+        List<QuestionOption> updatedOptions = new ArrayList<>();
+
+        //Update existing options or create new ones.
+        for (UpdateQuestionOptionRequest optionRequest
+                : request.options()) {
+
+            if (optionRequest.id() == null) {
+
+                QuestionOption newOption =
+                        questionOptionMapper.toEntity(
+                                optionRequest,
+                                question
+                        );
+
+                updatedOptions.add(newOption);
+                continue;
+            }
+
+            Long optionId = optionRequest.id();
+
+            if (!retainedOptionIds.add(optionId)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Duplicate option ID: " + optionId
+                );
+            }
+
+            QuestionOption existingOption = existingById.get(optionId);
+
+            if (existingOption == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Option does not belong to this question: " + optionId
+                );
+            }
+
+            questionOptionMapper.updateEntity(
+                    optionRequest,
+                    existingOption
+            );
+
+            updatedOptions.add(existingOption);
+        }
+
+        //Options omitted from the PUT request are removed.
+        List<QuestionOption> removedOptions = existingOptions
+                .stream()
+                .filter(option ->
+                        !retainedOptionIds.contains(option.getId())
+                )
+                .toList();
+
+        questionMapper.updateEntity(request, question);
+
+        questionOptionRepository.deleteAll(removedOptions);
+
+        Question savedQuestion = questionRepository.save(question);
+
+        List<QuestionOption> savedOptions =
+                questionOptionRepository.saveAll(updatedOptions);
+
+        return questionMapper.toResponse(
+                savedQuestion,
+                savedOptions
+        );
     }
 }

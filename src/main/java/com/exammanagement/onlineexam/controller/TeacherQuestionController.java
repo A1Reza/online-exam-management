@@ -2,6 +2,7 @@ package com.exammanagement.onlineexam.controller;
 
 import com.exammanagement.onlineexam.dto.request.CreateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.CreateMultipleChoiceQuestionRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateMultipleChoiceQuestionRequest;
 import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
 import com.exammanagement.onlineexam.dto.response.QuestionResponse;
 import com.exammanagement.onlineexam.service.TeacherQuestionService;
@@ -38,7 +39,7 @@ public class TeacherQuestionController {
 
     @Operation(
             summary = "Create a multiple-choice question",
-            description = "Create a question with at least two options and exactly one correct option in an assigned course"
+            description = "Create a multiple-choice question with exactly one correct option"
     )
     @ApiResponses({
             @ApiResponse(
@@ -52,7 +53,7 @@ public class TeacherQuestionController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Invalid question data or correct options",
+                    description = "Invalid question data",
                     content = @Content(
                             schema = @Schema(
                                     implementation = ApiErrorResponse.class
@@ -84,10 +85,8 @@ public class TeacherQuestionController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<QuestionResponse> createMultipleChoiceQuestion(
-            @Parameter(
-                    description = "Assigned course ID",
-                    example = "5"
-            )
+
+            @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
             @Valid @RequestBody
@@ -110,7 +109,7 @@ public class TeacherQuestionController {
 
     @Operation(
             summary = "Create an essay question",
-            description = "Create an essay question without options in a course assigned to the authenticated teacher"
+            description = "Create an essay question without options"
     )
     @ApiResponses({
             @ApiResponse(
@@ -124,7 +123,7 @@ public class TeacherQuestionController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Invalid essay question data",
+                    description = "Invalid question data",
                     content = @Content(
                             schema = @Schema(
                                     implementation = ApiErrorResponse.class
@@ -156,14 +155,11 @@ public class TeacherQuestionController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<QuestionResponse> createEssayQuestion(
-            @Parameter(
-                    description = "Assigned course ID",
-                    example = "5"
-            )
+
+            @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
-            @Valid @RequestBody
-            CreateEssayQuestionRequest request,
+            @Valid @RequestBody CreateEssayQuestionRequest request,
 
             Authentication authentication
     ) {
@@ -181,8 +177,8 @@ public class TeacherQuestionController {
     }
 
     @Operation(
-            summary = "Get questions created by me in a course",
-            description = "List multiple-choice and essay questions created by the authenticated teacher in an assigned course"
+            summary = "Get questions created by me",
+            description = "List my multiple-choice and essay questions in an assigned course"
     )
     @ApiResponses({
             @ApiResponse(
@@ -218,10 +214,8 @@ public class TeacherQuestionController {
     })
     @GetMapping
     public ResponseEntity<List<QuestionResponse>> getMyQuestions(
-            @Parameter(
-                    description = "Assigned course ID",
-                    example = "5"
-            )
+
+            @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
             Authentication authentication
@@ -234,5 +228,77 @@ public class TeacherQuestionController {
                 );
 
         return ResponseEntity.ok(questions);
+    }
+
+    @Operation(
+            summary = "Update a multiple-choice question",
+            description = "Update my multiple-choice question and its complete option list"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Question updated successfully",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = QuestionResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid question data, option IDs, or correct answers",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course or multiple-choice question not found or not owned by teacher",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @PutMapping(
+            path = "/multiple-choice/{questionId}",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<QuestionResponse> updateMultipleChoiceQuestion(
+
+            @Parameter(description = "Assigned course ID", example = "5")
+            @PathVariable("courseId") Long courseId,
+
+            @Parameter(description = "Question ID", example = "1")
+            @PathVariable("questionId") Long questionId,
+
+            @Valid @RequestBody
+            UpdateMultipleChoiceQuestionRequest request,
+
+            Authentication authentication
+    ) {
+
+        QuestionResponse response =
+                teacherQuestionService.updateMultipleChoiceQuestion(
+                        courseId,
+                        questionId,
+                        authentication.getName(),
+                        request
+                );
+
+        return ResponseEntity.ok(response);
     }
 }

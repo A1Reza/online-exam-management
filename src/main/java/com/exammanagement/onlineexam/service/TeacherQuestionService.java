@@ -2,6 +2,7 @@ package com.exammanagement.onlineexam.service;
 
 import com.exammanagement.onlineexam.dto.request.CreateEssayQuestionRequest;
 import com.exammanagement.onlineexam.dto.request.CreateMultipleChoiceQuestionRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateMultipleChoiceQuestionRequest;
 import com.exammanagement.onlineexam.dto.response.QuestionResponse;
 
 import java.util.List;
@@ -23,5 +24,12 @@ public interface TeacherQuestionService {
     List<QuestionResponse> getCreatedQuestions(
             Long courseId,
             String authenticatedUsername
+    );
+
+    QuestionResponse updateMultipleChoiceQuestion(
+            Long courseId,
+            Long questionId,
+            String authenticatedUsername,
+            UpdateMultipleChoiceQuestionRequest request
     );
 }
