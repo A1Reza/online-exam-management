@@ -1,0 +1,137 @@
+# List Exam Questions and Total Points
+# Select environment: local
+# All requests are read-only.
+#
+# addQuestionExamId:
+#   exam with an MCQ (5.50) and an ESSAY (10.00)
+#
+# addQuestionSecondExamId:
+#   second exam with the MCQ assigned 2.25 points
+#
+# emptyQuestionExamId:
+#   existing exam in examCourseId with no questions
+#
+# foreignExamId:
+#   exam belonging to otherTeacherUsername
+#
+# Run requests individually.
+
+
+### 01 - Get Exam Questions - Success
+# Expected: 200 OK
+# If C.4.2 test data is unchanged:
+# totalQuestions = 2
+# totalPoints = 15.50
+# One MULTIPLE_CHOICE with options
+# One ESSAY with options = []
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 02 - Get Second Exam Questions
+# Expected: 200 OK
+# If C.4.2 test data is unchanged:
+# totalQuestions = 1
+# totalPoints = 2.25
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionSecondExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 03 - Get Empty Exam Questions
+# Expected: 200 OK
+# totalQuestions = 0
+# totalPoints = 0.00
+# questions = []
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{emptyQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 04 - Get Exam Questions - Again
+# Expected: 200 OK
+# Data must remain unchanged.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 05 - Get Exam Questions - Course Not Found
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{missingId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 06 - Get Exam Questions - Exam Not Found
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{missingId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 07 - Get Exam Questions - Another Teacher's Course
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/exams/{{foreignExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 08 - Get Exam Questions - Wrong Course
+# Expected: 404 Not Found
+# foreignExamId does not belong to examCourseId.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{foreignExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 09 - Get Exam Questions - Second Teacher Own Exam
+# Expected: 200 OK
+# Response may have an empty question list.
+GET {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/exams/{{foreignExamId}}/questions
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 10 - Get Exam Questions - Second Teacher Unauthorized
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 11 - Get Exam Questions - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Accept: application/json
+
+
+### 12 - Get Exam Questions - Wrong Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} incorrect-password
+Accept: application/json
+
+
+### 13 - Get Exam Questions - STUDENT Access Denied
+# Expected: 403 Forbidden
+# Student must be APPROVED.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 14 - Get Exam Questions - ADMIN Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 15 - Verify Original Exam Questions Again
+# Expected: 200 OK
+# Must match request 01 if nothing else changed.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

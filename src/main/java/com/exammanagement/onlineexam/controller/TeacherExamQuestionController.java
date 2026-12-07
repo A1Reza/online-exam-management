@@ -3,6 +3,7 @@ package com.exammanagement.onlineexam.controller;
 import com.exammanagement.onlineexam.dto.request.AddExamQuestionRequest;
 import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
 import com.exammanagement.onlineexam.dto.response.ExamQuestionResponse;
+import com.exammanagement.onlineexam.dto.response.ExamQuestionsResponse;
 import com.exammanagement.onlineexam.service.TeacherExamQuestionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -34,12 +35,12 @@ public class TeacherExamQuestionController {
 
     @Operation(
             summary = "Add a question to an exam",
-            description = "Attach a question from the teacher's question bank to an exam in the same assigned course and set its points"
+            description = "Attach a question from the teacher question bank to an exam in the same assigned course"
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
-                    description = "Question added to exam successfully",
+                    description = "Question added successfully",
                     content = @Content(
                             schema = @Schema(
                                     implementation = ExamQuestionResponse.class
@@ -67,7 +68,7 @@ public class TeacherExamQuestionController {
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Course, exam or question not found or not owned by teacher",
+                    description = "Course, exam or question not found or not owned",
                     content = @Content(
                             schema = @Schema(
                                     implementation = ApiErrorResponse.class
@@ -76,7 +77,7 @@ public class TeacherExamQuestionController {
             ),
             @ApiResponse(
                     responseCode = "409",
-                    description = "Question is already assigned to this exam",
+                    description = "Question already added to this exam",
                     content = @Content(
                             schema = @Schema(
                                     implementation = ApiErrorResponse.class
@@ -89,16 +90,10 @@ public class TeacherExamQuestionController {
     )
     public ResponseEntity<ExamQuestionResponse> addQuestionToExam(
 
-            @Parameter(
-                    description = "Assigned course ID",
-                    example = "5"
-            )
+            @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
-            @Parameter(
-                    description = "Exam ID",
-                    example = "10"
-            )
+            @Parameter(description = "Exam ID", example = "10")
             @PathVariable("examId") Long examId,
 
             @Valid @RequestBody AddExamQuestionRequest request,
@@ -117,5 +112,61 @@ public class TeacherExamQuestionController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @Operation(
+            summary = "Get questions assigned to an exam",
+            description = "List exam questions with their points and calculate total exam points"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Exam questions retrieved successfully",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ExamQuestionsResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course or exam not found or not owned by teacher",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @GetMapping
+    public ResponseEntity<ExamQuestionsResponse> getExamQuestions(
+
+            @Parameter(description = "Assigned course ID", example = "5")
+            @PathVariable("courseId") Long courseId,
+
+            @Parameter(description = "Exam ID", example = "10")
+            @PathVariable("examId") Long examId,
+
+            Authentication authentication
+    ) {
+
+        ExamQuestionsResponse response =
+                teacherExamQuestionService.getExamQuestions(
+                        courseId,
+                        examId,
+                        authentication.getName()
+                );
+
+        return ResponseEntity.ok(response);
     }
 }
