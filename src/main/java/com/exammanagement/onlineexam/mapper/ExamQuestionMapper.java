@@ -1,6 +1,7 @@
 package com.exammanagement.onlineexam.mapper;
 
 import com.exammanagement.onlineexam.dto.request.AddExamQuestionRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateExamQuestionPointsRequest;
 import com.exammanagement.onlineexam.dto.response.ExamQuestionDetailResponse;
 import com.exammanagement.onlineexam.dto.response.ExamQuestionResponse;
 import com.exammanagement.onlineexam.dto.response.ExamQuestionsResponse;
@@ -33,6 +34,14 @@ public class ExamQuestionMapper {
         examQuestion.setPoints(request.points());
 
         return examQuestion;
+    }
+
+    public void updatePoints(
+            UpdateExamQuestionPointsRequest request,
+            ExamQuestion examQuestion
+    ) {
+
+        examQuestion.setPoints(request.points());
     }
 
     public ExamQuestionResponse toResponse(

@@ -1,6 +1,7 @@
 package com.exammanagement.onlineexam.service.impl;
 
 import com.exammanagement.onlineexam.dto.request.AddExamQuestionRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateExamQuestionPointsRequest;
 import com.exammanagement.onlineexam.dto.response.ExamQuestionDetailResponse;
 import com.exammanagement.onlineexam.dto.response.ExamQuestionResponse;
 import com.exammanagement.onlineexam.dto.response.ExamQuestionsResponse;
@@ -114,7 +115,6 @@ public class TeacherExamQuestionServiceImpl
             String authenticatedUsername
     ) {
 
-        //Verify current course ownership.
         courseRepository
                 .findByIdAndTeacher_Username(
                         courseId,
@@ -125,7 +125,6 @@ public class TeacherExamQuestionServiceImpl
                         "Course not found or not assigned to you"
                 ));
 
-        //Verify exam belongs to this teacher and course.
         Exam exam = examRepository
                 .findByIdAndCourse_IdAndCreatedByTeacher_Username(
                         examId,
@@ -137,12 +136,10 @@ public class TeacherExamQuestionServiceImpl
                         "Exam not found or not created by you in this course"
                 ));
 
-        //Load all questions assigned to the exam.
         List<ExamQuestion> examQuestions =
                 examQuestionRepository
                         .findAllByExam_IdOrderByIdAsc(examId);
 
-        //Handle an exam without questions.
         if (examQuestions.isEmpty()) {
             return examQuestionMapper.toListResponse(
                     exam,
@@ -151,7 +148,6 @@ public class TeacherExamQuestionServiceImpl
             );
         }
 
-        //Collect multiple-choice question IDs.
         List<Long> multipleChoiceQuestionIds = examQuestions
                 .stream()
                 .map(ExamQuestion::getQuestion)
@@ -162,7 +158,6 @@ public class TeacherExamQuestionServiceImpl
                 .distinct()
                 .toList();
 
-        //Fetch all MCQ options in one query.
         List<QuestionOption> options =
                 multipleChoiceQuestionIds.isEmpty()
                         ? List.of()
@@ -171,14 +166,12 @@ public class TeacherExamQuestionServiceImpl
                                 multipleChoiceQuestionIds
                         );
 
-        //Group options by their question IDs.
         Map<Long, List<QuestionOption>> optionsByQuestionId =
                 options.stream()
                         .collect(Collectors.groupingBy(
                                 option -> option.getQuestion().getId()
                         ));
 
-        //Build question details.
         List<ExamQuestionDetailResponse> details =
                 examQuestions.stream()
                         .map(examQuestion -> {
@@ -199,7 +192,6 @@ public class TeacherExamQuestionServiceImpl
                         })
                         .toList();
 
-        //Calculate the exact total exam points.
         BigDecimal totalPoints = examQuestions
                 .stream()
                 .map(ExamQuestion::getPoints)
@@ -208,11 +200,68 @@ public class TeacherExamQuestionServiceImpl
                         BigDecimal::add
                 );
 
-        //Build the final response.
         return examQuestionMapper.toListResponse(
                 exam,
                 details,
                 totalPoints
         );
+    }
+
+    @Override
+    @Transactional
+    public ExamQuestionResponse updateExamQuestionPoints(
+            Long courseId,
+            Long examId,
+            Long examQuestionId,
+            String authenticatedUsername,
+            UpdateExamQuestionPointsRequest request
+    ) {
+
+        //Verify current course ownership.
+        courseRepository
+                .findByIdAndTeacher_Username(
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found or not assigned to you"
+                ));
+
+        //Verify exam belongs to this teacher and course.
+        examRepository
+                .findByIdAndCourse_IdAndCreatedByTeacher_Username(
+                        examId,
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Exam not found or not created by you in this course"
+                ));
+
+        //Verify association belongs to the requested exam.
+        ExamQuestion examQuestion = examQuestionRepository
+                .findByIdAndExam_Id(
+                        examQuestionId,
+                        examId
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Question assignment not found in this exam"
+                ));
+
+        //Update only the points.
+        examQuestionMapper.updatePoints(
+                request,
+                examQuestion
+        );
+
+        //Persist within the transaction.
+        ExamQuestion savedExamQuestion =
+                examQuestionRepository.save(examQuestion);
+
+        //Return DTO while transaction is active.
+        return examQuestionMapper.toResponse(savedExamQuestion);
     }
 }

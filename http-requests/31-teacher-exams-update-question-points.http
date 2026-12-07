@@ -1,0 +1,322 @@
+# Update Exam Question Points
+# Environment: local
+# Run requests individually.
+#
+# updateExamQuestionId:
+#   association in addQuestionExamId
+#
+# updateOtherExamQuestionId:
+#   association in addQuestionSecondExamId
+#
+# Both associations can reference the same question.
+#
+# These tests modify points in the database.
+
+
+### 01 - Get First Exam Before Update
+# Expected: 200 OK
+# Record original totalPoints and question points.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 02 - Get Second Exam Before Update
+# Expected: 200 OK
+# Remember points in this exam.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionSecondExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 03 - Update Question Points - Success
+# Expected: 200 OK
+# Association ID and question ID must remain unchanged.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 7.25
+}
+
+
+### 04 - Verify Updated Exam Total
+# Expected: 200 OK
+# If previous points were 5.50 and total was 15.50,
+# new totalPoints must be 17.25.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 05 - Verify Second Exam Is Unchanged
+# Expected: 200 OK
+# Its question points must remain unchanged.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionSecondExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 06 - Update Same Points Again
+# Expected: 200 OK
+# Should not create another association.
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 7.25
+}
+
+
+### 07 - Update To Another Valid Decimal
+# Expected: 200 OK
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 1.50
+}
+
+
+### 08 - Verify New Total
+# Expected: 200 OK
+# If the other question has 10.00 points,
+# totalPoints must be 11.50.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 09 - Missing Points
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### 10 - Null Points
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": null
+}
+
+
+### 11 - Zero Points
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 0
+}
+
+
+### 12 - Negative Points
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": -3.50
+}
+
+
+### 13 - Too Many Decimal Places
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 2.345
+}
+
+
+### 14 - Too Many Integer Digits
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 123456789.00
+}
+
+
+### 15 - Invalid Points Type
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": "not-a-number"
+}
+
+
+### 16 - Association Not Found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{missingId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 4.00
+}
+
+
+### 17 - Association From Another Exam
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateOtherExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 4.00
+}
+
+
+### 18 - Exam Not Found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{missingId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 4.00
+}
+
+
+### 19 - Course Not Found
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{missingId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 4.00
+}
+
+
+### 20 - Another Teacher's Course
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{foreignCourseId}}/exams/{{foreignExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 4.00
+}
+
+
+### 21 - Second Teacher Cannot Update First Exam
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 4.00
+}
+
+
+### 22 - No Authentication
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 4.00
+}
+
+
+### 23 - Wrong Password
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} incorrect-password
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 4.00
+}
+
+
+### 24 - STUDENT Access Denied
+# Expected: 403 Forbidden
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 4.00
+}
+
+
+### 25 - ADMIN Access Denied
+# Expected: 403 Forbidden
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 4.00
+}
+
+
+### 26 - Restore Test Points
+# Expected: 200 OK
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 7.25
+}
+
+
+### 27 - Final Verification - First Exam
+# Expected: 200 OK
+# All question IDs must remain unchanged.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 28 - Final Verification - Second Exam
+# Expected: 200 OK
+# Must still have its original points.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionSecondExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

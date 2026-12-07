@@ -1,6 +1,7 @@
 package com.exammanagement.onlineexam.controller;
 
 import com.exammanagement.onlineexam.dto.request.AddExamQuestionRequest;
+import com.exammanagement.onlineexam.dto.request.UpdateExamQuestionPointsRequest;
 import com.exammanagement.onlineexam.dto.response.ApiErrorResponse;
 import com.exammanagement.onlineexam.dto.response.ExamQuestionResponse;
 import com.exammanagement.onlineexam.dto.response.ExamQuestionsResponse;
@@ -165,6 +166,84 @@ public class TeacherExamQuestionController {
                         courseId,
                         examId,
                         authentication.getName()
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "Update points of a question in an exam",
+            description = "Update points of an existing exam-question association without changing the question or its points in other exams"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Question points updated successfully",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ExamQuestionResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid points",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course, exam or question assignment not found or not owned",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @PutMapping(
+            path = "/{examQuestionId}",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<ExamQuestionResponse> updateExamQuestionPoints(
+
+            @Parameter(description = "Assigned course ID", example = "5")
+            @PathVariable("courseId") Long courseId,
+
+            @Parameter(description = "Exam ID", example = "10")
+            @PathVariable("examId") Long examId,
+
+            @Parameter(
+                    description = "ExamQuestion association ID",
+                    example = "21"
+            )
+            @PathVariable("examQuestionId") Long examQuestionId,
+
+            @Valid @RequestBody UpdateExamQuestionPointsRequest request,
+
+            Authentication authentication
+    ) {
+
+        ExamQuestionResponse response =
+                teacherExamQuestionService.updateExamQuestionPoints(
+                        courseId,
+                        examId,
+                        examQuestionId,
+                        authentication.getName(),
+                        request
                 );
 
         return ResponseEntity.ok(response);
