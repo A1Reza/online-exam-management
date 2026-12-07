@@ -90,7 +90,6 @@ public class TeacherExamQuestionController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<ExamQuestionResponse> addQuestionToExam(
-
             @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
@@ -151,7 +150,6 @@ public class TeacherExamQuestionController {
     })
     @GetMapping
     public ResponseEntity<ExamQuestionsResponse> getExamQuestions(
-
             @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
@@ -173,7 +171,7 @@ public class TeacherExamQuestionController {
 
     @Operation(
             summary = "Update points of a question in an exam",
-            description = "Update points of an existing exam-question association without changing the question or its points in other exams"
+            description = "Update the points of one exam-question association"
     )
     @ApiResponses({
             @ApiResponse(
@@ -219,7 +217,6 @@ public class TeacherExamQuestionController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<ExamQuestionResponse> updateExamQuestionPoints(
-
             @Parameter(description = "Assigned course ID", example = "5")
             @PathVariable("courseId") Long courseId,
 
@@ -247,5 +244,62 @@ public class TeacherExamQuestionController {
                 );
 
         return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "Remove a question from an exam",
+            description = "Delete only the exam-question association; the question and its options remain in the question bank"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Question removed from exam",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication required",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access denied",
+                    content = @Content
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Course, exam or question assignment not found or not owned",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            )
+    })
+    @DeleteMapping("/{examQuestionId}")
+    public ResponseEntity<Void> removeQuestionFromExam(
+            @Parameter(description = "Assigned course ID", example = "5")
+            @PathVariable("courseId") Long courseId,
+
+            @Parameter(description = "Exam ID", example = "10")
+            @PathVariable("examId") Long examId,
+
+            @Parameter(
+                    description = "ExamQuestion association ID",
+                    example = "21"
+            )
+            @PathVariable("examQuestionId") Long examQuestionId,
+
+            Authentication authentication
+    ) {
+
+        teacherExamQuestionService.removeQuestionFromExam(
+                courseId,
+                examId,
+                examQuestionId,
+                authentication.getName()
+        );
+
+        return ResponseEntity.noContent().build();
     }
 }

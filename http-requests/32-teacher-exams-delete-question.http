@@ -1,0 +1,182 @@
+# Remove Question from Exam
+# Environment: local
+# Run requests individually, in order.
+#
+# updateExamQuestionId:
+#   association in addQuestionExamId
+#
+# updateOtherExamQuestionId:
+#   association in addQuestionSecondExamId
+#
+# addQuestionMcqId:
+#   question linked to both exams
+#
+# IMPORTANT:
+# DELETE removes only an ExamQuestion association.
+# The original question and its options must remain.
+
+
+### 01 - Get First Exam Before Deletion
+# Expected: 200 OK
+# Record totalQuestions and totalPoints.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 02 - Get Second Exam Before Deletion
+# Expected: 200 OK
+# This exam must remain unchanged.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionSecondExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 03 - Get Question Bank Before Deletion
+# Expected: 200 OK
+# addQuestionMcqId must exist.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 04 - Try Deleting Linked Question From Bank
+# Expected: 409 Conflict
+# The question is still used in exams.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{addQuestionMcqId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 05 - Try Deleting Exam With Questions
+# Expected: 409 Conflict
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 06 - Remove Association - Unknown Course
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{missingId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 07 - Remove Association - Unknown Exam
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{missingId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 08 - Remove Association - Unknown ID
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{missingId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 09 - Association Belongs to Another Exam
+# Expected: 404 Not Found
+# updateOtherExamQuestionId belongs to the second exam.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateOtherExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 10 - Second Teacher Cannot Remove First Teacher's Question
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 11 - No Authentication
+# Expected: 401 Unauthorized
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Accept: application/json
+
+
+### 12 - Wrong Password
+# Expected: 401 Unauthorized
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} incorrect-password
+Accept: application/json
+
+
+### 13 - STUDENT Access Denied
+# Expected: 403 Forbidden
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 13B - ADMIN Access Denied
+# Expected: 403 Forbidden
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 14 - Remove MCQ from First Exam - Success
+# Expected: 204 No Content
+# Only this association is deleted.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 15 - Remove Same Association Again
+# Expected: 404 Not Found
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions/{{updateExamQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 16 - Verify First Exam After Deletion
+# Expected: 200 OK
+# The removed association must be absent.
+# If original points were 7.25 and total 17.25,
+# new totalPoints must be 10.00.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 17 - Verify Second Exam Is Unchanged
+# Expected: 200 OK
+# updateOtherExamQuestionId must still exist.
+# Its points must remain unchanged.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionSecondExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 18 - Verify Question Still Exists in Bank
+# Expected: 200 OK
+# addQuestionMcqId and all of its options must remain.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 19 - Try Deleting Question Still Used in Second Exam
+# Expected: 409 Conflict
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{addQuestionMcqId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 20 - Try Deleting First Exam With Remaining Essay
+# Expected: 409 Conflict
+# Valid if the first exam still contains the essay.
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 21 - Final Verification
+# Expected: 200 OK
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{addQuestionExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

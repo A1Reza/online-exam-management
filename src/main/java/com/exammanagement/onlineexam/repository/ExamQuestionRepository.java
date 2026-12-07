@@ -17,6 +17,10 @@ public interface ExamQuestionRepository
             Long questionId
     );
 
+    boolean existsByExam_Id(Long examId);
+
+    boolean existsByQuestion_Id(Long questionId);
+
     @EntityGraph(
             attributePaths = {
                     "exam",

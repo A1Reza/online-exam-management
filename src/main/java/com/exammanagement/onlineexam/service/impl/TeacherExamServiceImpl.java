@@ -8,6 +8,7 @@ import com.exammanagement.onlineexam.entity.Exam;
 import com.exammanagement.onlineexam.entity.User;
 import com.exammanagement.onlineexam.mapper.ExamMapper;
 import com.exammanagement.onlineexam.repository.CourseRepository;
+import com.exammanagement.onlineexam.repository.ExamQuestionRepository;
 import com.exammanagement.onlineexam.repository.ExamRepository;
 import com.exammanagement.onlineexam.service.TeacherExamService;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class TeacherExamServiceImpl implements TeacherExamService {
 
     private final ExamRepository examRepository;
     private final CourseRepository courseRepository;
+    private final ExamQuestionRepository examQuestionRepository;
     private final ExamMapper examMapper;
 
     @Override
@@ -52,9 +54,9 @@ public class TeacherExamServiceImpl implements TeacherExamService {
                 teacher
         );
 
-        Exam savedExam = examRepository.save(exam);
-
-        return examMapper.toResponse(savedExam);
+        return examMapper.toResponse(
+                examRepository.save(exam)
+        );
     }
 
     @Override
@@ -116,9 +118,9 @@ public class TeacherExamServiceImpl implements TeacherExamService {
 
         examMapper.updateEntity(request, exam);
 
-        Exam savedExam = examRepository.save(exam);
-
-        return examMapper.toResponse(savedExam);
+        return examMapper.toResponse(
+                examRepository.save(exam)
+        );
     }
 
     @Override
@@ -149,6 +151,14 @@ public class TeacherExamServiceImpl implements TeacherExamService {
                         HttpStatus.NOT_FOUND,
                         "Exam not found or not created by you"
                 ));
+
+        //Restrict deletion while the exam contains questions.
+        if (examQuestionRepository.existsByExam_Id(examId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Exam contains questions. Remove its questions first"
+            );
+        }
 
         examRepository.delete(exam);
     }

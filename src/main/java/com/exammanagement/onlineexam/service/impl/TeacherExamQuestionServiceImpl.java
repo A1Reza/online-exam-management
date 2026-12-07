@@ -217,7 +217,6 @@ public class TeacherExamQuestionServiceImpl
             UpdateExamQuestionPointsRequest request
     ) {
 
-        //Verify current course ownership.
         courseRepository
                 .findByIdAndTeacher_Username(
                         courseId,
@@ -228,7 +227,6 @@ public class TeacherExamQuestionServiceImpl
                         "Course not found or not assigned to you"
                 ));
 
-        //Verify exam belongs to this teacher and course.
         examRepository
                 .findByIdAndCourse_IdAndCreatedByTeacher_Username(
                         examId,
@@ -240,7 +238,6 @@ public class TeacherExamQuestionServiceImpl
                         "Exam not found or not created by you in this course"
                 ));
 
-        //Verify association belongs to the requested exam.
         ExamQuestion examQuestion = examQuestionRepository
                 .findByIdAndExam_Id(
                         examQuestionId,
@@ -251,17 +248,61 @@ public class TeacherExamQuestionServiceImpl
                         "Question assignment not found in this exam"
                 ));
 
-        //Update only the points.
         examQuestionMapper.updatePoints(
                 request,
                 examQuestion
         );
 
-        //Persist within the transaction.
         ExamQuestion savedExamQuestion =
                 examQuestionRepository.save(examQuestion);
 
-        //Return DTO while transaction is active.
         return examQuestionMapper.toResponse(savedExamQuestion);
+    }
+
+    @Override
+    @Transactional
+    public void removeQuestionFromExam(
+            Long courseId,
+            Long examId,
+            Long examQuestionId,
+            String authenticatedUsername
+    ) {
+
+        //Check current course ownership.
+        courseRepository
+                .findByIdAndTeacher_Username(
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Course not found or not assigned to you"
+                ));
+
+        //Check exam ownership and course.
+        examRepository
+                .findByIdAndCourse_IdAndCreatedByTeacher_Username(
+                        examId,
+                        courseId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Exam not found or not created by you in this course"
+                ));
+
+        //Find the association in this exact exam.
+        ExamQuestion examQuestion = examQuestionRepository
+                .findByIdAndExam_Id(
+                        examQuestionId,
+                        examId
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Question assignment not found in this exam"
+                ));
+
+        //Delete ONLY the association.
+        examQuestionRepository.delete(examQuestion);
     }
 }

@@ -27,4 +27,11 @@ public interface TeacherExamQuestionService {
             String authenticatedUsername,
             UpdateExamQuestionPointsRequest request
     );
+
+    void removeQuestionFromExam(
+            Long courseId,
+            Long examId,
+            Long examQuestionId,
+            String authenticatedUsername
+    );
 }

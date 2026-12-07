@@ -14,6 +14,7 @@ import com.exammanagement.onlineexam.entity.User;
 import com.exammanagement.onlineexam.mapper.QuestionMapper;
 import com.exammanagement.onlineexam.mapper.QuestionOptionMapper;
 import com.exammanagement.onlineexam.repository.CourseRepository;
+import com.exammanagement.onlineexam.repository.ExamQuestionRepository;
 import com.exammanagement.onlineexam.repository.QuestionOptionRepository;
 import com.exammanagement.onlineexam.repository.QuestionRepository;
 import com.exammanagement.onlineexam.service.TeacherQuestionService;
@@ -39,6 +40,7 @@ public class TeacherQuestionServiceImpl
     private final CourseRepository courseRepository;
     private final QuestionRepository questionRepository;
     private final QuestionOptionRepository questionOptionRepository;
+    private final ExamQuestionRepository examQuestionRepository;
 
     private final QuestionMapper questionMapper;
     private final QuestionOptionMapper questionOptionMapper;
@@ -392,7 +394,6 @@ public class TeacherQuestionServiceImpl
             String authenticatedUsername
     ) {
 
-        //Verify current course ownership.
         courseRepository
                 .findByIdAndTeacher_Username(
                         courseId,
@@ -403,7 +404,6 @@ public class TeacherQuestionServiceImpl
                         "Course not found or not assigned to you"
                 ));
 
-        //Verify the question belongs to this teacher and course.
         Question question = questionRepository
                 .findByIdAndCourse_IdAndCreatedByTeacher_Username(
                         questionId,
@@ -415,20 +415,24 @@ public class TeacherQuestionServiceImpl
                         "Question not found or not created by you"
                 ));
 
-        //Load all options belonging to this question.
+        //Restrict deletion while the question is used in exams.
+        if (examQuestionRepository.existsByQuestion_Id(questionId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Question is used in an exam. Remove its exam assignments first"
+            );
+        }
+
         List<QuestionOption> options = questionOptionRepository
                 .findAllByQuestion_IdInOrderByIdAsc(
                         List.of(questionId)
                 );
 
-        //Remove child records first to satisfy the foreign key.
         if (!options.isEmpty()) {
             questionOptionRepository.deleteAll(options);
             questionOptionRepository.flush();
-            //We have used `flush()` to ensure that the commands to delete the options are sent to the database before the question itself is deleted.
         }
 
-        //Delete only the question itself.
         questionRepository.delete(question);
     }
 }
