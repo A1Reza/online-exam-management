@@ -249,6 +249,15 @@ public class TeacherExamController {
                                     implementation = ApiErrorResponse.class
                             )
                     )
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Cannot delete exam while it contains assigned questions",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
             )
     })
     @DeleteMapping("/{examId}")

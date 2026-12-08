@@ -326,7 +326,7 @@ public class TeacherQuestionController {
 
     @Operation(
             summary = "Delete a question from my question bank",
-            description = "Delete my multiple-choice or essay question in an assigned course"
+            description = "Delete my multiple-choice or essay question in an assigned course. Questions used in exams cannot be deleted."
     )
     @ApiResponses({
             @ApiResponse(
@@ -347,6 +347,15 @@ public class TeacherQuestionController {
             @ApiResponse(
                     responseCode = "404",
                     description = "Course or question not found or not owned by teacher",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Question is used in an exam. Remove its exam assignments first",
                     content = @Content(
                             schema = @Schema(
                                     implementation = ApiErrorResponse.class

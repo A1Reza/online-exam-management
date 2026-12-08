@@ -206,6 +206,15 @@ public class AdminCourseController {
                                     implementation = ApiErrorResponse.class
                             )
                     )
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Cannot delete course because related records exist",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ApiErrorResponse.class
+                            )
+                    )
             )
     })
     @DeleteMapping("/{id}")
