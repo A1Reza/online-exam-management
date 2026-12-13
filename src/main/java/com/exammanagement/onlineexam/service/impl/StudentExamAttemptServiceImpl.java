@@ -1,5 +1,7 @@
 package com.exammanagement.onlineexam.service.impl;
 
+import com.exammanagement.onlineexam.dto.request.SaveExamAnswerRequest;
+import com.exammanagement.onlineexam.dto.response.ExamAnswerResponse;
 import com.exammanagement.onlineexam.dto.response.ExamAttemptResponse;
 import com.exammanagement.onlineexam.dto.response.ExamAttemptStatusResponse;
 import com.exammanagement.onlineexam.dto.response.StudentExamQuestionOptionResponse;
@@ -8,16 +10,20 @@ import com.exammanagement.onlineexam.dto.response.StudentExamQuestionsResponse;
 
 import com.exammanagement.onlineexam.entity.CourseEnrollment;
 import com.exammanagement.onlineexam.entity.Exam;
+import com.exammanagement.onlineexam.entity.ExamAnswer;
 import com.exammanagement.onlineexam.entity.ExamAttempt;
 import com.exammanagement.onlineexam.entity.ExamAttemptStatus;
 import com.exammanagement.onlineexam.entity.ExamQuestion;
 import com.exammanagement.onlineexam.entity.Question;
 import com.exammanagement.onlineexam.entity.QuestionOption;
+import com.exammanagement.onlineexam.entity.QuestionType;
 import com.exammanagement.onlineexam.entity.User;
 
+import com.exammanagement.onlineexam.mapper.ExamAnswerMapper;
 import com.exammanagement.onlineexam.mapper.ExamAttemptMapper;
 
 import com.exammanagement.onlineexam.repository.CourseEnrollmentRepository;
+import com.exammanagement.onlineexam.repository.ExamAnswerRepository;
 import com.exammanagement.onlineexam.repository.ExamAttemptRepository;
 import com.exammanagement.onlineexam.repository.ExamQuestionRepository;
 import com.exammanagement.onlineexam.repository.ExamRepository;
@@ -26,7 +32,6 @@ import com.exammanagement.onlineexam.repository.QuestionOptionRepository;
 import com.exammanagement.onlineexam.service.StudentExamAttemptService;
 
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,8 +53,10 @@ public class StudentExamAttemptServiceImpl
     private final ExamQuestionRepository examQuestionRepository;
     private final ExamAttemptRepository examAttemptRepository;
     private final QuestionOptionRepository questionOptionRepository;
+    private final ExamAnswerRepository examAnswerRepository;
 
     private final ExamAttemptMapper examAttemptMapper;
+    private final ExamAnswerMapper examAnswerMapper;
 
     @Override
     @Transactional
@@ -169,8 +176,6 @@ public class StudentExamAttemptServiceImpl
             String authenticatedUsername
     ) {
 
-        //Find attempt belonging to authenticated student.
-
         ExamAttempt attempt = examAttemptRepository
                 .findByIdAndStudent_Username(
                         attemptId,
@@ -181,16 +186,12 @@ public class StudentExamAttemptServiceImpl
                         "Exam attempt not found"
                 ));
 
-        //Check attempt status.
-
         if (attempt.getStatus() != ExamAttemptStatus.IN_PROGRESS) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Exam attempt is not active"
             );
         }
-
-        //Check expiration time.
 
         Instant serverTime = Instant.now();
 
@@ -206,23 +207,17 @@ public class StudentExamAttemptServiceImpl
             );
         }
 
-        //Get exam questions in order.
-
         Long examId = attempt.getExam().getId();
 
         List<ExamQuestion> examQuestions =
                 examQuestionRepository
                         .findAllByExam_IdOrderByIdAsc(examId);
 
-        //Collect question IDs.
-
         List<Long> questionIds = examQuestions.stream()
                 .map(examQuestion ->
                         examQuestion.getQuestion().getId()
                 )
                 .toList();
-
-        //Get all options in one query.
 
         List<QuestionOption> questionOptions =
                 questionIds.isEmpty()
@@ -231,8 +226,6 @@ public class StudentExamAttemptServiceImpl
                         .findAllByQuestion_IdInOrderByIdAsc(
                                 questionIds
                         );
-
-        //Group options by question ID.
 
         Map<Long, List<StudentExamQuestionOptionResponse>>
                 optionsByQuestionId = new HashMap<>();
@@ -254,8 +247,6 @@ public class StudentExamAttemptServiceImpl
                     )
                     .add(optionResponse);
         }
-
-        //Build question responses.
 
         List<StudentExamQuestionResponse> questionResponses =
                 new ArrayList<>();
@@ -281,8 +272,6 @@ public class StudentExamAttemptServiceImpl
             questionResponses.add(questionResponse);
         }
 
-        //Return response.
-
         return new StudentExamQuestionsResponse(
                 attempt.getId(),
                 attempt.getStatus(),
@@ -290,4 +279,161 @@ public class StudentExamAttemptServiceImpl
         );
     }
 
+    @Override
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public ExamAnswerResponse saveAnswer(
+            Long attemptId,
+            Long questionId,
+            String authenticatedUsername,
+            SaveExamAnswerRequest request
+    ) {
+
+        //Find the attempt belonging to the logged-in student.
+        ExamAttempt attempt = examAttemptRepository
+                .findByIdAndStudent_Username(
+                        attemptId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Exam attempt not found"
+                ));
+
+        //Submitted or expired attempts are not editable.
+        if (attempt.getStatus() != ExamAttemptStatus.IN_PROGRESS) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Exam attempt is not active"
+            );
+        }
+
+        //Check server-side expiration.
+        Instant currentTime = Instant.now();
+
+        if (!currentTime.isBefore(attempt.getExpiresAt())) {
+
+            attempt.setStatus(ExamAttemptStatus.EXPIRED);
+            examAttemptRepository.save(attempt);
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Exam attempt has expired"
+            );
+        }
+
+        //The question must belong to this attempt's exam.
+        Long examId = attempt.getExam().getId();
+
+        ExamQuestion examQuestion = examQuestionRepository
+                .findByExam_IdAndQuestion_Id(
+                        examId,
+                        questionId
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Question not found in this exam"
+                ));
+
+        QuestionType questionType =
+                examQuestion.getQuestion().getType();
+
+        QuestionOption selectedOption = null;
+        String essayText = null;
+
+        //Validate according to the actual question type.
+        if (questionType == QuestionType.MULTIPLE_CHOICE) {
+
+            if (
+                    request.selectedOptionId() == null
+                            || request.essayAnswer() != null
+            ) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Multiple-choice answers require only selectedOptionId"
+                );
+            }
+
+            //Do not check whether the option is correct.
+            selectedOption = questionOptionRepository
+                    .findByIdAndQuestion_Id(
+                            request.selectedOptionId(),
+                            questionId
+                    )
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Selected option does not belong to this question"
+                    ));
+
+        } else if (questionType == QuestionType.ESSAY) {
+
+            if (
+                    request.selectedOptionId() != null
+                            || request.essayAnswer() == null
+                            || request.essayAnswer().isBlank()
+            ) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Essay answers require only a nonblank essayAnswer"
+                );
+            }
+
+            essayText = request.essayAnswer().trim();
+
+        } else {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Unsupported question type"
+            );
+        }
+
+        //Recheck time immediately before saving.
+        Instant savedAt = Instant.now();
+
+        if (!savedAt.isBefore(attempt.getExpiresAt())) {
+
+            attempt.setStatus(ExamAttemptStatus.EXPIRED);
+            examAttemptRepository.save(attempt);
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Exam attempt has expired"
+            );
+        }
+
+        //Find an existing answer or create a new one.
+        ExamAnswer answer = examAnswerRepository
+                .findByAttempt_IdAndExamQuestion_Id(
+                        attemptId,
+                        examQuestion.getId()
+                )
+                .orElseGet(() -> examAnswerMapper.toEntity(
+                        attempt,
+                        examQuestion
+                ));
+
+        //Update the existing answer or fill the new one.
+        if (questionType == QuestionType.MULTIPLE_CHOICE) {
+
+            examAnswerMapper.updateMultipleChoiceAnswer(
+                    answer,
+                    selectedOption,
+                    savedAt
+            );
+
+        } else {
+
+            examAnswerMapper.updateEssayAnswer(
+                    answer,
+                    essayText,
+                    savedAt
+            );
+        }
+
+        //Persist within the transaction.
+        ExamAnswer savedAnswer =
+                examAnswerRepository.saveAndFlush(answer);
+
+        //Return DTO without exposing the correct answer.
+        return examAnswerMapper.toResponse(savedAnswer);
+    }
 }

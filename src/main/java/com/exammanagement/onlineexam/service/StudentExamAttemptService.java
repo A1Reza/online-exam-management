@@ -1,5 +1,7 @@
 package com.exammanagement.onlineexam.service;
 
+import com.exammanagement.onlineexam.dto.request.SaveExamAnswerRequest;
+import com.exammanagement.onlineexam.dto.response.ExamAnswerResponse;
 import com.exammanagement.onlineexam.dto.response.ExamAttemptResponse;
 import com.exammanagement.onlineexam.dto.response.ExamAttemptStatusResponse;
 import com.exammanagement.onlineexam.dto.response.StudentExamQuestionsResponse;
@@ -20,5 +22,12 @@ public interface StudentExamAttemptService {
     StudentExamQuestionsResponse getAttemptQuestions(
             Long attemptId,
             String authenticatedUsername
+    );
+
+    ExamAnswerResponse saveAnswer(
+            Long attemptId,
+            Long questionId,
+            String authenticatedUsername,
+            SaveExamAnswerRequest request
     );
 }

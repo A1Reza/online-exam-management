@@ -43,4 +43,10 @@ public interface ExamQuestionRepository
             Long examQuestionId,
             Long examId
     );
+
+    @EntityGraph(attributePaths = "question")
+    Optional<ExamQuestion> findByExam_IdAndQuestion_Id(
+            Long examId,
+            Long questionId
+    );
 }

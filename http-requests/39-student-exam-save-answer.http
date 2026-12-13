@@ -1,0 +1,477 @@
+# Save and Update Exam Answers
+# Environment: local
+#
+# PUT /api/student/attempts/{attemptId}/questions/{questionId}/answer
+#
+# No JavaScript.
+# Use a test attempt which is IN_PROGRESS.
+#
+# Preconditions:
+# - saveAttemptId belongs to studentUsername.
+# - Attempt has enough remaining time.
+# - saveMcqQuestionId belongs to the attempt's exam.
+# - saveEssayQuestionId belongs to the same exam.
+# - saveMcqOptionId1 and saveMcqOptionId2
+#   are options of saveMcqQuestionId.
+#
+# Run requests individually and in order.
+# Successful PUT requests modify the database.
+
+
+### 01 - Check Attempt Status
+# Expected: 200 OK
+# status must be IN_PROGRESS.
+# remainingSeconds must be greater than zero.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Check Attempt Questions
+# Expected: 200 OK
+# Find MCQ and ESSAY question IDs and MCQ option IDs.
+# The correct field must not appear.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Save MCQ Answer
+# Expected: 200 OK
+# A new ExamAnswer record should be created.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 04 - Save Same MCQ Answer Again
+# Expected: 200 OK
+# Answer ID must remain the same.
+# No duplicate record should be created.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 05 - Change MCQ Selected Option
+# Expected: 200 OK
+# Same answer ID, different selectedOptionId.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId2}},
+  "essayAnswer": null
+}
+
+
+### 06 - Save Essay Answer
+# Expected: 200 OK
+# selectedOptionId must be null.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveEssayQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": null,
+  "essayAnswer": "Java is an object-oriented programming language."
+}
+
+
+### 07 - Change Essay Answer
+# Expected: 200 OK
+# Same answer ID, updated essayAnswer.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveEssayQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": null,
+  "essayAnswer": "Java supports object-oriented programming principles such as encapsulation, inheritance, and polymorphism."
+}
+
+
+### 08 - Repeat Essay Answer
+# Expected: 200 OK
+# Must not create an additional answer.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveEssayQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": null,
+  "essayAnswer": "Java supports object-oriented programming principles such as encapsulation, inheritance, and polymorphism."
+}
+
+
+### 09 - MCQ Missing Selected Option
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": null,
+  "essayAnswer": null
+}
+
+
+### 10 - MCQ With Essay Text
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": "Some text"
+}
+
+
+### 11 - MCQ With Invalid Option ID
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{missingId}},
+  "essayAnswer": null
+}
+
+
+### 12 - MCQ With Negative Option ID
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": -1,
+  "essayAnswer": null
+}
+
+
+### 13 - MCQ With Zero Option ID
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": 0,
+  "essayAnswer": null
+}
+
+
+### 14 - Essay Answer Missing
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveEssayQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": null,
+  "essayAnswer": null
+}
+
+
+### 15 - Blank Essay Answer
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveEssayQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": null,
+  "essayAnswer": "   "
+}
+
+
+### 16 - Essay With Selected Option
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveEssayQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 17 - Both Answer Fields Present
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveEssayQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": "Essay text"
+}
+
+
+### 18 - Empty JSON Object
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### 19 - Empty Request Body
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+
+### 20 - Question Not In This Exam
+# Expected: 404 Not Found
+# otherMcqQuestionId must NOT be linked to this exam.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{otherMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 21 - Question Does Not Exist
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{missingId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 22 - Attempt Does Not Exist
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/student/attempts/{{missingId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 23 - No Authentication
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 24 - Incorrect Password
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} incorrect-password
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 25 - Teacher Access Denied
+# Expected: 403 Forbidden
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 26 - Admin Access Denied
+# Expected: 403 Forbidden
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic admin {{adminPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 27 - Zero Attempt ID
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/0/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 28 - Negative Question ID
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/-1/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 29 - Spoof Another Student ID
+# Expected: 200 OK
+# studentId query parameter must be ignored.
+# The authenticated student's existing answer is updated.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer?studentId={{anotherStudentId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId2}},
+  "essayAnswer": null
+}
+
+
+### 30 - Check Attempt Still Active
+# Expected: 200 OK
+# Status must still be IN_PROGRESS if time remains.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 31 - Final MCQ Answer Verification
+# Expected: 200 OK
+# Same answer ID as request 03.
+# selectedOptionId should be saveMcqOptionId2.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId2}},
+  "essayAnswer": null
+}
+
+
+### 32 - Final Essay Answer Verification
+# Expected: 200 OK
+# Same answer ID as request 06.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveEssayQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": null,
+  "essayAnswer": "Java supports object-oriented programming principles such as encapsulation, inheritance, and polymorphism."
+}
+
+
+### 33 - Optional: Existing Option From Another Question
+# Expected: 400 Bad Request
+# Configure saveOtherQuestionOptionId with a real option
+# from a DIFFERENT multiple-choice question.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveOtherQuestionOptionId}},
+  "essayAnswer": null
+}
+
+
+### 34 - Optional: Another Student Cannot Edit This Attempt
+# Expected: 404 Not Found
+# Configure a second approved student first.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{otherStudentUsername}} {{otherStudentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 35 - Optional: Expired Attempt Cannot Be Edited
+# Expected: 409 Conflict
+# Run only AFTER saveAttemptId has expired.
+PUT {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 36 - Optional: Verify Expired Status
+# Expected: 200 OK
+# status must be EXPIRED.
+# remainingSeconds must be 0.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json

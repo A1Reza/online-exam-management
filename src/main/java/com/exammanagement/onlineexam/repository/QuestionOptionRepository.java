@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface QuestionOptionRepository
@@ -15,5 +16,10 @@ public interface QuestionOptionRepository
     @EntityGraph(attributePaths = "question")
     List<QuestionOption> findAllByQuestion_IdInOrderByIdAsc(
             Collection<Long> questionIds
+    );
+
+    Optional<QuestionOption> findByIdAndQuestion_Id(
+            Long optionId,
+            Long questionId
     );
 }
