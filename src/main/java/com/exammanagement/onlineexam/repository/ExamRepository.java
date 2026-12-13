@@ -33,4 +33,14 @@ public interface ExamRepository extends JpaRepository<Exam, Long> {
             Long courseId,
             String username
     );
+
+    @EntityGraph(
+            attributePaths = {
+                    "course",
+                    "createdByTeacher"
+            }
+    )
+    List<Exam> findAllByCourse_IdOrderByIdAsc(
+            Long courseId
+    );
 }

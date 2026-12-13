@@ -1,0 +1,160 @@
+# Student Course Exams Listing
+# Environment: local
+#
+# GET /api/student/courses/{courseId}/exams
+#
+# No JavaScript.
+# No request body.
+# All tests are read-only.
+#
+# Preconditions:
+# - studentUsername is an APPROVED student.
+# - Student is enrolled in examCourseId.
+# - examCourseId contains test exams.
+# - Student is NOT enrolled in foreignCourseId.
+#
+# Run requests individually.
+
+
+### 01 - Student Gets Exams of Enrolled Course
+# Expected: 200 OK
+# Returns exams belonging to examCourseId.
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Repeat Course Exams Listing
+# Expected: 200 OK
+# Response should match request 01.
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Compare with Teacher's Exams
+# Expected: 200 OK
+# Compare exam IDs with requests 01 and 02.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 04 - Student Cannot See Unenrolled Course Exams
+# Expected: 404 Not Found
+# Student must NOT be enrolled in foreignCourseId.
+GET {{baseUrl}}/api/student/courses/{{foreignCourseId}}/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 05 - Nonexistent Course
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/student/courses/{{missingId}}/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 06 - Zero Course ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/courses/0/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 07 - Negative Course ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/courses/-1/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 08 - Invalid Course ID Type
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/courses/abc/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 09 - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams
+Accept: application/json
+
+
+### 10 - Incorrect Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams
+Authorization: Basic {{studentUsername}} incorrect-password
+Accept: application/json
+
+
+### 11 - Teacher Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 12 - Second Teacher Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 13 - Admin Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 14 - Attempt to Spoof Another Student
+# Expected: 200 OK
+# studentId query parameter must be ignored.
+# Response must match request 01.
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams?studentId={{anotherStudentId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 15 - Attempt to Spoof Admin Username
+# Expected: 200 OK
+# Username query parameter must be ignored.
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams?username=admin
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 16 - Student Cannot Access Teacher Exams API
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 17 - Student Gets Own Enrolled Courses
+# Expected: 200 OK
+# examCourseId must exist in the returned list.
+GET {{baseUrl}}/api/student/courses
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 18 - Enrolled Course Without Exams
+# Optional test.
+# Expected: 200 OK with []
+# Run only if student is enrolled in emptyExamCourseId
+# and that course has no exams.
+GET {{baseUrl}}/api/student/courses/{{emptyExamCourseId}}/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 19 - Final Verification
+# Expected: 200 OK
+# Same exam list as request 01.
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json

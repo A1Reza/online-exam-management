@@ -38,4 +38,10 @@ public interface CourseEnrollmentRepository
     List<CourseEnrollment> findAllByStudent_UsernameOrderByCourse_IdAsc(
             String username
     );
+
+    boolean existsByCourse_IdAndStudent_Username(
+            Long courseId,
+            String username
+    );
 }
+//Derived Query
