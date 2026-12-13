@@ -43,4 +43,9 @@ public interface ExamRepository extends JpaRepository<Exam, Long> {
     List<Exam> findAllByCourse_IdOrderByIdAsc(
             Long courseId
     );
+
+    Optional<Exam> findByIdAndCourse_Id(
+            Long examId,
+            Long courseId
+    );
 }

@@ -1,0 +1,197 @@
+# Start Student Exam Attempt
+# Environment: local
+#
+# POST /api/student/courses/{courseId}/exams/{examId}/attempts
+#
+# No JavaScript.
+# No request body.
+#
+# Preconditions:
+# 1. studentUsername is APPROVED.
+# 2. Student is enrolled in examCourseId.
+# 3. startExamId belongs to examCourseId.
+# 4. startExamId has at least one question.
+# 5. Student has no previous attempt for startExamId.
+# 6. emptyQuestionExamId belongs to examCourseId
+#    and contains no questions.
+# 7. foreignExamId belongs to foreignCourseId.
+# 8. Student is NOT enrolled in foreignCourseId.
+#
+# IMPORTANT:
+# Request 18 creates an attempt permanently.
+# Run requests individually, in order.
+
+
+### 01 - Check Student Enrolled Courses
+# Expected: 200 OK
+# examCourseId must be in the list.
+GET {{baseUrl}}/api/student/courses
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Check Available Exams
+# Expected: 200 OK
+# startExamId must be present.
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Check Questions Before Starting
+# Expected: 200 OK
+# Exam must have totalQuestions >= 1.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{startExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 04 - No Authentication
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{startExamId}}/attempts
+Accept: application/json
+
+
+### 05 - Incorrect Password
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{startExamId}}/attempts
+Authorization: Basic {{studentUsername}} incorrect-password
+Accept: application/json
+
+
+### 06 - Teacher Access Denied
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{startExamId}}/attempts
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 07 - Another Teacher Access Denied
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{startExamId}}/attempts
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 08 - Admin Access Denied
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{startExamId}}/attempts
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 09 - Student Is Not Enrolled In Course
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/student/courses/{{foreignCourseId}}/exams/{{foreignExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 10 - Course Does Not Exist
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/student/courses/{{missingId}}/exams/{{startExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 11 - Exam Does Not Exist
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{missingId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 12 - Exam Belongs To Another Course
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{foreignExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 13 - Zero Course ID
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/student/courses/0/exams/{{startExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 14 - Negative Course ID
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/student/courses/-1/exams/{{startExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 15 - Zero Exam ID
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/0/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 16 - Invalid Exam ID Type
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/abc/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 17 - Attempt To Start Empty Exam
+# Expected: 409 Conflict
+# The empty exam must have no assigned questions.
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{emptyQuestionExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 18 - Start Exam Successfully
+# Expected: 201 Created
+#
+# Response should include:
+# id, examId, courseId, status,
+# startedAt, expiresAt
+#
+# status must be IN_PROGRESS.
+# Save the returned Attempt ID.
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{startExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 19 - Start Same Exam Again
+# Expected: 409 Conflict
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{startExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 20 - Try To Start With Another Student ID
+# Expected: 409 Conflict
+# Query parameter must not change the student.
+# Existing attempt of authenticated student is detected.
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{startExamId}}/attempts?studentId={{anotherStudentId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 21 - Try To Start With Another Username
+# Expected: 409 Conflict
+# Username query parameter must be ignored.
+POST {{baseUrl}}/api/student/courses/{{examCourseId}}/exams/{{startExamId}}/attempts?username=admin
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 22 - Verify Exam Still Appears In Student List
+# Expected: 200 OK
+GET {{baseUrl}}/api/student/courses/{{examCourseId}}/exams
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 23 - Verify Original Questions Are Still Available
+# Expected: 200 OK
+# Starting an exam must not delete its questions.
+GET {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{startExamId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json

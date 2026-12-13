@@ -43,5 +43,11 @@ public interface CourseEnrollmentRepository
             Long courseId,
             String username
     );
+
+    @EntityGraph(attributePaths = "student")
+    Optional<CourseEnrollment> findByCourse_IdAndStudent_Username(
+            Long courseId,
+            String username
+    );
 }
 //Derived Query
