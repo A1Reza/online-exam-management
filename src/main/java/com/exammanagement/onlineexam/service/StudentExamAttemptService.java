@@ -2,6 +2,7 @@ package com.exammanagement.onlineexam.service;
 
 import com.exammanagement.onlineexam.dto.response.ExamAttemptResponse;
 import com.exammanagement.onlineexam.dto.response.ExamAttemptStatusResponse;
+import com.exammanagement.onlineexam.dto.response.StudentExamQuestionsResponse;
 
 public interface StudentExamAttemptService {
 
@@ -12,6 +13,11 @@ public interface StudentExamAttemptService {
     );
 
     ExamAttemptStatusResponse getAttemptStatus(
+            Long attemptId,
+            String authenticatedUsername
+    );
+
+    StudentExamQuestionsResponse getAttemptQuestions(
             Long attemptId,
             String authenticatedUsername
     );

@@ -1,0 +1,119 @@
+# Student Exam Attempt Questions
+# Environment: local
+#
+# GET /api/student/attempts/{attemptId}/questions
+#
+# Preconditions:
+# 1. Attempt belongs to studentUsername.
+# 2. Attempt status is IN_PROGRESS.
+# 3. Exam has assigned questions.
+# 4. Questions have been created by an approved teacher.
+#
+# Run requests individually.
+
+
+### 01 - Get Exam Questions
+# Expected: 200 OK
+# Questions must be returned in order.
+# Correct answers must NOT appear in response.
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Get Questions Again
+# Expected: 200 OK
+# Questions and their order must remain consistent.
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/questions
+Accept: application/json
+
+
+### 04 - Incorrect Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/questions
+Authorization: Basic {{studentUsername}} incorrect-password
+Accept: application/json
+
+
+### 05 - Teacher Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/questions
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 06 - Another Teacher Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/questions
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 07 - Admin Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/questions
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 08 - Attempt Does Not Exist
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/student/attempts/{{missingId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 09 - Zero Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/0/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 10 - Negative Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/-1/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 11 - Invalid Attempt ID Type
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/abc/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 12 - Attempt Belongs To Another Student
+# Expected: 404 Not Found
+# Optional: requires another approved student's credentials.
+# Uncomment only after adding these variables to your environment.
+#
+# GET {{baseUrl}}/api/student/attempts/{{attemptId}}/questions
+# Authorization: Basic {{otherStudentUsername}} {{otherStudentPassword}}
+# Accept: application/json
+
+
+### 13 - Expired Attempt
+# Expected: 409 Conflict
+# Run only after expiresAt has passed.
+# This request also changes status to EXPIRED.
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 14 - Verify Expired Attempt Status
+# Expected: 200 OK
+# Expected status: EXPIRED
+# Expected remainingSeconds: 0
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
