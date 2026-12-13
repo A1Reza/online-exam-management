@@ -1,0 +1,113 @@
+# Student Enrolled Courses
+# GET /api/student/courses
+# Environment: local
+#
+# All requests are read-only.
+# Run each request separately.
+
+
+### 01 - Student Gets Enrolled Courses
+# Expected: 200 OK
+# Returns only the authenticated student's courses.
+GET {{baseUrl}}/api/student/courses
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Repeat Course Listing
+# Expected: 200 OK
+# Response should match the first request.
+GET {{baseUrl}}/api/student/courses
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Attempt to Spoof Another Username
+# Expected: 200 OK
+# Username query parameter must be ignored.
+# The student must see only their own courses.
+GET {{baseUrl}}/api/student/courses?username=admin
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 04 - Attempt to Spoof Another Student ID
+# Expected: 200 OK
+# Student ID must not affect the result.
+GET {{baseUrl}}/api/student/courses?studentId={{anotherStudentId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 05 - Unexpected Query Parameter
+# Expected: 200 OK
+# Must not reveal additional courses.
+GET {{baseUrl}}/api/student/courses?includeAll=true
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 06 - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/courses
+Accept: application/json
+
+
+### 07 - Incorrect Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/courses
+Authorization: Basic {{studentUsername}} incorrect-password
+Accept: application/json
+
+
+### 08 - Teacher Cannot View Student Courses
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/courses
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 09 - Second Teacher Cannot View Student Courses
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/courses
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 10 - Admin Cannot View Student Courses
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/courses
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 11 - Student Cannot Access Teacher Courses
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/teacher/courses
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 12 - Student Cannot Access Admin Courses
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/admin/courses
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 13 - Final Verification
+# Expected: 200 OK
+# Courses must remain unchanged after security tests.
+GET {{baseUrl}}/api/student/courses
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 14 - Approved Student Without Enrollments
+# Expected: 200 OK
+# Expected response: []
+# Requires a real approved student without courses.
+# Configure these variables before running.
+GET {{baseUrl}}/api/student/courses
+Authorization: Basic {{unenrolledStudentUsername}} {{unenrolledStudentPassword}}
+Accept: application/json

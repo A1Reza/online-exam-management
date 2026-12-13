@@ -22,10 +22,20 @@ public interface CourseEnrollmentRepository
             Long studentId
     );
 
-    @EntityGraph(attributePaths = "student") //We want Spring Data JPA to also load the student information when retrieving enrollments.
+    long deleteByCourse_Id(Long courseId);
+
+    @EntityGraph(attributePaths = "student")
     List<CourseEnrollment> findAllByCourse_IdOrderByIdAsc(
             Long courseId
     );
 
-    long deleteByCourse_Id(Long courseId);
+    @EntityGraph(
+            attributePaths = {
+                    "course",
+                    "course.teacher"
+            }
+    )
+    List<CourseEnrollment> findAllByStudent_UsernameOrderByCourse_IdAsc(
+            String username
+    );
 }
