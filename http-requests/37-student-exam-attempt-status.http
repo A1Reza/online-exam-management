@@ -1,0 +1,120 @@
+# Student Exam Attempt Status
+# Environment: local
+#
+# GET /api/student/attempts/{attemptId}/status
+#
+# No JavaScript.
+# No request body.
+# All requests are read-only from the HTTP client.
+#
+# The status endpoint may update an expired attempt.
+#
+# Preconditions:
+# - attemptId belongs to studentUsername.
+# - Attempt was successfully created in D.2.
+#
+# Run requests individually.
+
+
+### 01 - Get Current Attempt Status
+# Expected: 200 OK
+# Expected status: IN_PROGRESS
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Repeat Status Request
+# Expected: 200 OK
+# Remaining time should be equal or lower.
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status
+Accept: application/json
+
+
+### 04 - Incorrect Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status
+Authorization: Basic {{studentUsername}} incorrect-password
+Accept: application/json
+
+
+### 05 - Teacher Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 06 - Second Teacher Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 07 - Admin Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 08 - Nonexistent Attempt
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/student/attempts/{{missingId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 09 - Zero Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/0/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 10 - Negative Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/-1/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 11 - Invalid Attempt ID Type
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/abc/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 12 - Attempt to Spoof Another Student ID
+# Expected: 200 OK
+# Query parameter must not change attempt ownership.
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status?studentId={{anotherStudentId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 13 - Attempt to Spoof Another Username
+# Expected: 200 OK
+# Username query parameter must be ignored.
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status?username=admin
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 14 - Check Expired Attempt
+# Expected: 200 OK
+# Run only after expiresAt has passed.
+# Expected status: EXPIRED
+# Expected remainingSeconds: 0
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json

@@ -6,7 +6,8 @@ import com.exammanagement.onlineexam.entity.ExamAttempt;
 import com.exammanagement.onlineexam.entity.ExamAttemptStatus;
 import com.exammanagement.onlineexam.entity.User;
 import org.springframework.stereotype.Component;
-
+import com.exammanagement.onlineexam.dto.response.ExamAttemptStatusResponse;
+import java.time.Duration;
 import java.time.Duration;
 import java.time.Instant;
 
@@ -52,4 +53,37 @@ public class ExamAttemptMapper {
                 attempt.getExpiresAt()
         );
     }
+
+    public ExamAttemptStatusResponse toStatusResponse(
+            ExamAttempt attempt,
+            Instant serverTime
+    ) {
+
+        long remainingSeconds = 0;
+
+        if (attempt.getStatus() == ExamAttemptStatus.IN_PROGRESS) {
+
+            long remainingMillis = Duration.between(
+                    serverTime,
+                    attempt.getExpiresAt()
+            ).toMillis();
+
+            remainingSeconds = Math.max(
+                    0,
+                    (remainingMillis + 999) / 1000
+            );
+        }
+
+        return new ExamAttemptStatusResponse(
+                attempt.getId(),
+                attempt.getExam().getId(),
+                attempt.getExam().getCourse().getId(),
+                attempt.getStatus(),
+                attempt.getStartedAt(),
+                attempt.getExpiresAt(),
+                serverTime,
+                remainingSeconds
+        );
+    }
+
 }

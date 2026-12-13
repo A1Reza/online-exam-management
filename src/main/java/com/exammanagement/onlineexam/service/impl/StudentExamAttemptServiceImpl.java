@@ -16,7 +16,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.exammanagement.onlineexam.dto.response.ExamAttemptStatusResponse;
+import com.exammanagement.onlineexam.entity.ExamAttemptStatus;
 import java.time.Instant;
 
 @Service
@@ -106,4 +107,41 @@ public class StudentExamAttemptServiceImpl
 
         return examAttemptMapper.toResponse(savedAttempt);
     }
+
+
+    @Override
+    @Transactional
+    public ExamAttemptStatusResponse getAttemptStatus(
+            Long attemptId,
+            String authenticatedUsername
+    ) {
+
+        ExamAttempt attempt = examAttemptRepository
+                .findByIdAndStudent_Username(
+                        attemptId,
+                        authenticatedUsername
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Exam attempt not found"
+                ));
+
+        Instant serverTime = Instant.now();
+
+        if (
+                attempt.getStatus() == ExamAttemptStatus.IN_PROGRESS
+                        && !serverTime.isBefore(attempt.getExpiresAt())
+        ) {
+
+            attempt.setStatus(ExamAttemptStatus.EXPIRED);
+
+            examAttemptRepository.save(attempt);
+        }
+
+        return examAttemptMapper.toStatusResponse(
+                attempt,
+                serverTime
+        );
+    }
+
 }
