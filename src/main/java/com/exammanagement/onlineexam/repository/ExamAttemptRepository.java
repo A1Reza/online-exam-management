@@ -1,16 +1,19 @@
 package com.exammanagement.onlineexam.repository;
 
 import com.exammanagement.onlineexam.entity.ExamAttempt;
+import com.exammanagement.onlineexam.entity.ExamAttemptStatus;
 
 import jakarta.persistence.LockModeType;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.Optional;
 
 @Repository
@@ -33,8 +36,7 @@ public interface ExamAttemptRepository
             String username
     );
 
-    //Serialize operations on the same attempt.
-    //In addition to verifying ownership, it locks the 'Attempt' record until the transaction concludes.
+    //Lock the attempt during Save and Submit.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             SELECT a
@@ -45,5 +47,19 @@ public interface ExamAttemptRepository
     Optional<ExamAttempt> findLockedByIdAndStudentUsername(
             @Param("attemptId") Long attemptId,
             @Param("username") String username
+    );
+
+    //Automatically expire overdue attempts.
+    @Modifying
+    @Query("""
+            UPDATE ExamAttempt a
+            SET a.status = :expiredStatus
+            WHERE a.status = :activeStatus
+              AND a.expiresAt <= :serverTime
+            """)
+    int markOverdueAttemptsExpired(
+            @Param("activeStatus") ExamAttemptStatus activeStatus,
+            @Param("expiredStatus") ExamAttemptStatus expiredStatus,
+            @Param("serverTime") Instant serverTime
     );
 }

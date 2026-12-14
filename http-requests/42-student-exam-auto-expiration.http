@@ -1,0 +1,170 @@
+# Phase D Final Review
+# Automatic Exam Attempt Expiration
+# Environment: local
+#
+# No JavaScript.
+#
+# Preconditions:
+# - autoExpireAttemptId belongs to studentUsername.
+# - Attempt is initially IN_PROGRESS.
+# - Use a dedicated test attempt.
+#
+# IMPORTANT:
+# To verify automatic expiration, run the PostgreSQL
+# setup and verification described below BEFORE
+# sending request 05.
+#
+# Do not call the status endpoint to trigger expiration
+# before verifying the scheduler in PostgreSQL.
+
+
+### 01 - Check Test Attempt Before Expiration
+# Expected: 200 OK
+# status: IN_PROGRESS
+# Run only while the attempt is still active.
+GET {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/status
+Accept: application/json
+
+
+### 03 - Teacher Cannot Access Student Attempt
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/status
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 04 - Admin Cannot Access Student Attempt
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/status
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+# -----
+# NOW RUN THE POSTGRESQL EXPIRATION TEST.
+#
+# Change expires_at to a past time for the test attempt.
+# Verify its status becomes EXPIRED directly in SQL,
+# without making another HTTP request.
+# -----
+
+
+### 05 - Check Automatically Expired Status
+# Expected: 200 OK
+# status: EXPIRED
+# remainingSeconds: 0
+GET {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 06 - Expired Attempt Questions Are Blocked
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 07 - Expired Attempt Cannot Resume Answers
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 08 - Expired Attempt Cannot Save Answers
+# Expected: 409 Conflict
+# Attempt status is checked before question validation.
+PUT {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/questions/{{saveMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{saveMcqOptionId1}},
+  "essayAnswer": null
+}
+
+
+### 09 - Expired Attempt Cannot Be Submitted
+# Expected: 409 Conflict
+POST {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 10 - Repeated Status Request
+# Expected: 200 OK
+# status must remain EXPIRED.
+GET {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 11 - Spoofing Username Must Not Change Result
+# Expected: 200 OK
+# status: EXPIRED
+GET {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/status?username=admin
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 12 - Attempt Does Not Exist
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/student/attempts/{{missingId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 13 - Zero Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/0/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 14 - Negative Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/-1/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 15 - Invalid Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/abc/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 16 - Incorrect Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/status
+Authorization: Basic {{studentUsername}} incorrect-password
+Accept: application/json
+
+
+### 17 - Already Submitted Attempt
+# Optional.
+# Expected: 200 OK
+# status must remain SUBMITTED.
+# Requires submitAttemptId from D.7.
+GET {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 18 - Another Student Cannot Access Attempt
+# Optional.
+# Expected: 404 Not Found
+# Requires credentials of another approved student.
+GET {{baseUrl}}/api/student/attempts/{{autoExpireAttemptId}}/status
+Authorization: Basic {{otherStudentUsername}} {{otherStudentPassword}}
+Accept: application/json
