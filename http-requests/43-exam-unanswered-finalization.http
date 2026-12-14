@@ -1,0 +1,190 @@
+# Phase D Final Review
+# Explicitly Record Unanswered Questions
+# Environment: local
+#
+# No JavaScript.
+#
+# Preconditions:
+# 1. finalizeSubmitAttemptId is IN_PROGRESS.
+# 2. finalizeExpireAttemptId is IN_PROGRESS.
+# 3. Both attempts belong to studentUsername.
+# 4. Each exam contains at least two questions.
+# 5. finalizeMcqQuestionId belongs to the submit exam.
+# 6. finalizeMcqOptionId belongs to that question.
+#
+# Run requests individually.
+# Request 05 permanently submits the first attempt.
+#
+# To verify the scheduler, run PostgreSQL commands
+# before requests 13-15 and DO NOT call any HTTP
+# endpoint between changing the deadline and
+# checking the database.
+
+
+### 01 - Check Submission Attempt Status
+# Expected: 200 OK
+# status: IN_PROGRESS
+GET {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Check Submission Attempt Questions
+# Expected: 200 OK
+# There must be at least two questions.
+GET {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Check Saved Answers Before Submit
+# Expected: 200 OK
+# Empty array or only previously saved answers.
+GET {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 04 - Save Only One MCQ Answer
+# Expected: 200 OK
+# Leave the remaining questions unanswered.
+PUT {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/questions/{{finalizeMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{finalizeMcqOptionId}},
+  "essayAnswer": null
+}
+
+
+### 05 - Submit With Unanswered Questions
+# Expected: 200 OK
+# status: SUBMITTED
+# submittedAt: non-null
+#
+# Database should now contain one ExamAnswer row
+# for EVERY exam question.
+POST {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 06 - Check Final Status
+# Expected: 200 OK
+# status: SUBMITTED
+# remainingSeconds: 0
+GET {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 07 - Repeat Submit
+# Expected: 409 Conflict
+# No duplicate answers must be created.
+POST {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 08 - Editing After Submit Must Fail
+# Expected: 409 Conflict
+PUT {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/questions/{{finalizeMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{finalizeMcqOptionId}},
+  "essayAnswer": null
+}
+
+
+### 09 - Getting Questions After Submit Must Fail
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 10 - Check Expiration Test Attempt
+# Expected: 200 OK
+# status: IN_PROGRESS
+GET {{baseUrl}}/api/student/attempts/{{finalizeExpireAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+# -----
+# NOW RUN THE POSTGRESQL EXPIRATION TEST.
+#
+# Move expires_at into the past.
+# Verify the scheduler records missing answers
+# and changes status to EXPIRED WITHOUT HTTP.
+# -----
+
+
+### 11 - Verify Expired Status
+# Expected: 200 OK
+# status: EXPIRED
+# remainingSeconds: 0
+GET {{baseUrl}}/api/student/attempts/{{finalizeExpireAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 12 - Expired Attempt Cannot Submit
+# Expected: 409 Conflict
+POST {{baseUrl}}/api/student/attempts/{{finalizeExpireAttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 13 - Expired Attempt Cannot Continue
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{finalizeExpireAttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 14 - No Authentication
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/submit
+Accept: application/json
+
+
+### 15 - Teacher Access Denied
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/submit
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 16 - Admin Access Denied
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/submit
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 17 - Missing Attempt
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/student/attempts/{{missingId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 18 - Invalid Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/0/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 19 - Verify Submitted Attempt Still Submitted
+# Expected: 200 OK
+# status: SUBMITTED, not EXPIRED.
+GET {{baseUrl}}/api/student/attempts/{{finalizeSubmitAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json

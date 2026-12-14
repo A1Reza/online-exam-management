@@ -5,6 +5,7 @@ import com.exammanagement.onlineexam.entity.ExamAttemptStatus;
 
 import jakarta.persistence.LockModeType;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -14,6 +15,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -36,7 +38,7 @@ public interface ExamAttemptRepository
             String username
     );
 
-    //Lock the attempt during Save and Submit.
+    //Lock the attempt during student operations.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             SELECT a
@@ -49,7 +51,10 @@ public interface ExamAttemptRepository
             @Param("username") String username
     );
 
-    //Automatically expire overdue attempts.
+    //Preserved for compatibility.
+    //Do not call this bulk update from the scheduler anymore:
+    //it bypasses creation of unanswered ExamAnswer rows.
+    @Deprecated
     @Modifying
     @Query("""
             UPDATE ExamAttempt a
@@ -61,5 +66,20 @@ public interface ExamAttemptRepository
             @Param("activeStatus") ExamAttemptStatus activeStatus,
             @Param("expiredStatus") ExamAttemptStatus expiredStatus,
             @Param("serverTime") Instant serverTime
+    );
+
+    //Lock a limited batch of overdue attempts.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT a
+            FROM ExamAttempt a
+            WHERE a.status = :activeStatus
+              AND a.expiresAt <= :serverTime
+            ORDER BY a.id ASC
+            """)
+    List<ExamAttempt> findOverdueAttemptsForUpdate(
+            @Param("activeStatus") ExamAttemptStatus activeStatus,
+            @Param("serverTime") Instant serverTime,
+            Pageable pageable
     );
 }

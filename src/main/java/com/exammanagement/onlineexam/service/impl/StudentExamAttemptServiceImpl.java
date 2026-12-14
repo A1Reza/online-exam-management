@@ -31,6 +31,7 @@ import com.exammanagement.onlineexam.repository.ExamQuestionRepository;
 import com.exammanagement.onlineexam.repository.ExamRepository;
 import com.exammanagement.onlineexam.repository.QuestionOptionRepository;
 
+import com.exammanagement.onlineexam.service.ExamAnswerFinalizationService;
 import com.exammanagement.onlineexam.service.StudentExamAttemptService;
 
 import lombok.RequiredArgsConstructor;
@@ -60,6 +61,9 @@ public class StudentExamAttemptServiceImpl
 
     private final ExamAttemptMapper examAttemptMapper;
     private final ExamAnswerMapper examAnswerMapper;
+
+    //Shared finalization logic.
+    private final ExamAnswerFinalizationService finalizationService;
 
     @Override
     @Transactional
@@ -155,6 +159,13 @@ public class StudentExamAttemptServiceImpl
                 attempt.getStatus() == ExamAttemptStatus.IN_PROGRESS
                         && !serverTime.isBefore(attempt.getExpiresAt())
         ) {
+
+            //Record all unanswered questions.
+            finalizationService.fillUnansweredQuestions(
+                    attempt,
+                    serverTime
+            );
+
             attempt.setStatus(ExamAttemptStatus.EXPIRED);
             examAttemptRepository.save(attempt);
         }
@@ -255,6 +266,7 @@ public class StudentExamAttemptServiceImpl
         );
     }
 
+    //Save or update an answer.
     @Override
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public ExamAnswerResponse saveAnswer(
@@ -370,6 +382,7 @@ public class StudentExamAttemptServiceImpl
         return examAnswerMapper.toResponse(savedAnswer);
     }
 
+    //Recover previously saved answers.
     @Override
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public List<ExamAnswerResponse> getSavedAnswers(
@@ -398,7 +411,7 @@ public class StudentExamAttemptServiceImpl
         return result;
     }
 
-    //Submit the exam and lock further answer changes.
+    //Submit the exam.
     @Override
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public SubmitExamResponse submitExam(
@@ -406,30 +419,31 @@ public class StudentExamAttemptServiceImpl
             String authenticatedUsername
     ) {
 
-        //Acquire the same attempt lock used by Save.
         ExamAttempt attempt = findLockedAttempt(
                 attemptId,
                 authenticatedUsername
         );
 
-        //Verify active status and server deadline.
         Instant submittedAt = Instant.now();
 
         ensureAttemptActive(attempt, submittedAt);
 
-        //Finalize without requiring all questions answered.
+        //Add empty answers for missing questions.
+        finalizationService.fillUnansweredQuestions(
+                attempt,
+                submittedAt
+        );
+
         attempt.setStatus(ExamAttemptStatus.SUBMITTED);
         attempt.setSubmittedAt(submittedAt);
 
-        //Persist the final state.
         ExamAttempt savedAttempt =
                 examAttemptRepository.saveAndFlush(attempt);
 
-        //Return the submission confirmation.
         return examAttemptMapper.toSubmitResponse(savedAttempt);
     }
 
-    // Shared helper: find and lock an attempt owned by this user.
+    // Shared helper: find and lock an owned attempt.
     private ExamAttempt findLockedAttempt(
             Long attemptId,
             String authenticatedUsername
@@ -460,6 +474,12 @@ public class StudentExamAttemptServiceImpl
         }
 
         if (!serverTime.isBefore(attempt.getExpiresAt())) {
+
+            //Complete missing answer rows first.
+            finalizationService.fillUnansweredQuestions(
+                    attempt,
+                    serverTime
+            );
 
             attempt.setStatus(ExamAttemptStatus.EXPIRED);
             examAttemptRepository.save(attempt);
