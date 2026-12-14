@@ -1,0 +1,180 @@
+# Recover Saved Exam Answers
+# Environment: local
+#
+# GET /api/student/attempts/{attemptId}/answers
+#
+# No JavaScript.
+# No request body.
+#
+# Preconditions:
+# - saveAttemptId belongs to studentUsername.
+# - Attempt is IN_PROGRESS and not expired.
+# - Preferably contains saved MCQ and essay answers.
+#
+# Requests with optional variables must be run
+# only when the corresponding test data exists.
+
+
+### 01 - Check Current Attempt Status
+# Expected: 200 OK
+# status: IN_PROGRESS
+# remainingSeconds > 0
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Retrieve Exam Questions
+# Expected: 200 OK
+# Question IDs must match those of saved answers.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Recover Saved Answers
+# Expected: 200 OK
+# Returns saved answers in JSON.
+# Should contain the answers created in D.5.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 04 - Recover Answers Again
+# Expected: 200 OK
+# IDs, selected options, essay text, and updatedAt
+# must remain unchanged.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 05 - Recover Answers After Refresh
+# Expected: 200 OK
+# Simulates opening a new request after refreshing.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 06 - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/answers
+Accept: application/json
+
+
+### 07 - Incorrect Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/answers
+Authorization: Basic {{studentUsername}} incorrect-password
+Accept: application/json
+
+
+### 08 - Teacher Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 09 - Second Teacher Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/answers
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 10 - Admin Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/answers
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 11 - Nonexistent Attempt
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/student/attempts/{{missingId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 12 - Zero Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/0/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 13 - Negative Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/-1/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 14 - Invalid Attempt ID Type
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/abc/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 15 - Attempt to Spoof Student ID
+# Expected: 200 OK
+# studentId query parameter must be ignored.
+# Response must match request 03.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/answers?studentId={{anotherStudentId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 16 - Attempt to Spoof Username
+# Expected: 200 OK
+# Username query parameter must be ignored.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/answers?username=admin
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 17 - Verify Attempt Still Active
+# Expected: 200 OK
+# Status remains IN_PROGRESS if time remains.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 18 - Optional: Attempt Without Saved Answers
+# Expected: 200 OK
+# Response: []
+# Requires an active attempt with no saved answers.
+GET {{baseUrl}}/api/student/attempts/{{emptyAnswersAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 19 - Optional: Expired Attempt
+# Expected: 409 Conflict
+# Requires an attempt that is already expired
+# or has passed its expiresAt time.
+GET {{baseUrl}}/api/student/attempts/{{expiredAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 20 - Optional: Check Expired Attempt Status
+# Expected: 200 OK
+# Expected status: EXPIRED
+# Expected remainingSeconds: 0
+GET {{baseUrl}}/api/student/attempts/{{expiredAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 21 - Optional: Other Student Cannot Read Answers
+# Expected: 404 Not Found
+# Requires a different approved student's credentials.
+GET {{baseUrl}}/api/student/attempts/{{saveAttemptId}}/answers
+Authorization: Basic {{otherStudentUsername}} {{otherStudentPassword}}
+Accept: application/json
