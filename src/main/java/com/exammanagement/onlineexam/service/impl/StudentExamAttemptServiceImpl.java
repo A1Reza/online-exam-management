@@ -1,12 +1,14 @@
 package com.exammanagement.onlineexam.service.impl;
 
 import com.exammanagement.onlineexam.dto.request.SaveExamAnswerRequest;
+
 import com.exammanagement.onlineexam.dto.response.ExamAnswerResponse;
 import com.exammanagement.onlineexam.dto.response.ExamAttemptResponse;
 import com.exammanagement.onlineexam.dto.response.ExamAttemptStatusResponse;
 import com.exammanagement.onlineexam.dto.response.StudentExamQuestionOptionResponse;
 import com.exammanagement.onlineexam.dto.response.StudentExamQuestionResponse;
 import com.exammanagement.onlineexam.dto.response.StudentExamQuestionsResponse;
+import com.exammanagement.onlineexam.dto.response.SubmitExamResponse;
 
 import com.exammanagement.onlineexam.entity.CourseEnrollment;
 import com.exammanagement.onlineexam.entity.Exam;
@@ -32,6 +34,7 @@ import com.exammanagement.onlineexam.repository.QuestionOptionRepository;
 import com.exammanagement.onlineexam.service.StudentExamAttemptService;
 
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -141,15 +144,10 @@ public class StudentExamAttemptServiceImpl
             String authenticatedUsername
     ) {
 
-        ExamAttempt attempt = examAttemptRepository
-                .findByIdAndStudent_Username(
-                        attemptId,
-                        authenticatedUsername
-                )
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Exam attempt not found"
-                ));
+        ExamAttempt attempt = findLockedAttempt(
+                attemptId,
+                authenticatedUsername
+        );
 
         Instant serverTime = Instant.now();
 
@@ -157,9 +155,7 @@ public class StudentExamAttemptServiceImpl
                 attempt.getStatus() == ExamAttemptStatus.IN_PROGRESS
                         && !serverTime.isBefore(attempt.getExpiresAt())
         ) {
-
             attempt.setStatus(ExamAttemptStatus.EXPIRED);
-
             examAttemptRepository.save(attempt);
         }
 
@@ -176,42 +172,19 @@ public class StudentExamAttemptServiceImpl
             String authenticatedUsername
     ) {
 
-        ExamAttempt attempt = examAttemptRepository
-                .findByIdAndStudent_Username(
-                        attemptId,
-                        authenticatedUsername
-                )
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Exam attempt not found"
-                ));
+        ExamAttempt attempt = findLockedAttempt(
+                attemptId,
+                authenticatedUsername
+        );
 
-        if (attempt.getStatus() != ExamAttemptStatus.IN_PROGRESS) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Exam attempt is not active"
-            );
-        }
-
-        Instant serverTime = Instant.now();
-
-        if (!serverTime.isBefore(attempt.getExpiresAt())) {
-
-            attempt.setStatus(ExamAttemptStatus.EXPIRED);
-
-            examAttemptRepository.save(attempt);
-
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Exam attempt has expired"
-            );
-        }
+        ensureAttemptActive(attempt, Instant.now());
 
         Long examId = attempt.getExam().getId();
 
         List<ExamQuestion> examQuestions =
-                examQuestionRepository
-                        .findAllByExam_IdOrderByIdAsc(examId);
+                examQuestionRepository.findAllByExam_IdOrderByIdAsc(
+                        examId
+                );
 
         List<Long> questionIds = examQuestions.stream()
                 .map(examQuestion ->
@@ -253,10 +226,11 @@ public class StudentExamAttemptServiceImpl
 
         for (int i = 0; i < examQuestions.size(); i++) {
 
-            Question question =
-                    examQuestions.get(i).getQuestion();
+            Question question = examQuestions
+                    .get(i)
+                    .getQuestion();
 
-            StudentExamQuestionResponse questionResponse =
+            StudentExamQuestionResponse response =
                     new StudentExamQuestionResponse(
                             question.getId(),
                             i + 1,
@@ -269,8 +243,10 @@ public class StudentExamAttemptServiceImpl
                             )
                     );
 
-            questionResponses.add(questionResponse);
+            questionResponses.add(response);
         }
+
+        ensureAttemptActive(attempt, Instant.now());
 
         return new StudentExamQuestionsResponse(
                 attempt.getId(),
@@ -288,35 +264,12 @@ public class StudentExamAttemptServiceImpl
             SaveExamAnswerRequest request
     ) {
 
-        ExamAttempt attempt = examAttemptRepository
-                .findByIdAndStudent_Username(
-                        attemptId,
-                        authenticatedUsername
-                )
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Exam attempt not found"
-                ));
+        ExamAttempt attempt = findLockedAttempt(
+                attemptId,
+                authenticatedUsername
+        );
 
-        if (attempt.getStatus() != ExamAttemptStatus.IN_PROGRESS) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Exam attempt is not active"
-            );
-        }
-
-        Instant currentTime = Instant.now();
-
-        if (!currentTime.isBefore(attempt.getExpiresAt())) {
-
-            attempt.setStatus(ExamAttemptStatus.EXPIRED);
-            examAttemptRepository.save(attempt);
-
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Exam attempt has expired"
-            );
-        }
+        ensureAttemptActive(attempt, Instant.now());
 
         Long examId = attempt.getExam().getId();
 
@@ -382,16 +335,7 @@ public class StudentExamAttemptServiceImpl
 
         Instant savedAt = Instant.now();
 
-        if (!savedAt.isBefore(attempt.getExpiresAt())) {
-
-            attempt.setStatus(ExamAttemptStatus.EXPIRED);
-            examAttemptRepository.save(attempt);
-
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Exam attempt has expired"
-            );
-        }
+        ensureAttemptActive(attempt, savedAt);
 
         ExamAnswer answer = examAnswerRepository
                 .findByAttempt_IdAndExamQuestion_Id(
@@ -426,7 +370,6 @@ public class StudentExamAttemptServiceImpl
         return examAnswerMapper.toResponse(savedAnswer);
     }
 
-
     @Override
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public List<ExamAnswerResponse> getSavedAnswers(
@@ -434,9 +377,66 @@ public class StudentExamAttemptServiceImpl
             String authenticatedUsername
     ) {
 
-        //Find the attempt belonging to the logged-in student.
-        ExamAttempt attempt = examAttemptRepository
-                .findByIdAndStudent_Username(
+        ExamAttempt attempt = findLockedAttempt(
+                attemptId,
+                authenticatedUsername
+        );
+
+        ensureAttemptActive(attempt, Instant.now());
+
+        List<ExamAnswer> answers = examAnswerRepository
+                .findAllByAttempt_IdOrderByExamQuestion_IdAsc(
+                        attemptId
+                );
+
+        List<ExamAnswerResponse> result = answers.stream()
+                .map(examAnswerMapper::toResponse)
+                .toList();
+
+        ensureAttemptActive(attempt, Instant.now());
+
+        return result;
+    }
+
+    //Submit the exam and lock further answer changes.
+    @Override
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public SubmitExamResponse submitExam(
+            Long attemptId,
+            String authenticatedUsername
+    ) {
+
+        //Acquire the same attempt lock used by Save.
+        ExamAttempt attempt = findLockedAttempt(
+                attemptId,
+                authenticatedUsername
+        );
+
+        //Verify active status and server deadline.
+        Instant submittedAt = Instant.now();
+
+        ensureAttemptActive(attempt, submittedAt);
+
+        //Finalize without requiring all questions answered.
+        attempt.setStatus(ExamAttemptStatus.SUBMITTED);
+        attempt.setSubmittedAt(submittedAt);
+
+        //Persist the final state.
+        ExamAttempt savedAttempt =
+                examAttemptRepository.saveAndFlush(attempt);
+
+        //Return the submission confirmation.
+        return examAttemptMapper.toSubmitResponse(savedAttempt);
+    }
+
+    // Shared helper: find and lock an attempt owned by this user.
+    private ExamAttempt findLockedAttempt(
+            Long attemptId,
+            String authenticatedUsername
+    ) {
+
+        return examAttemptRepository
+                .findLockedByIdAndStudentUsername(
                         attemptId,
                         authenticatedUsername
                 )
@@ -444,8 +444,14 @@ public class StudentExamAttemptServiceImpl
                         HttpStatus.NOT_FOUND,
                         "Exam attempt not found"
                 ));
+    }
 
-        //Submitted or already expired attempts cannot resume.
+    // Shared helper: reject completed or expired attempts.
+    private void ensureAttemptActive(
+            ExamAttempt attempt,
+            Instant serverTime
+    ) {
+
         if (attempt.getStatus() != ExamAttemptStatus.IN_PROGRESS) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -453,13 +459,9 @@ public class StudentExamAttemptServiceImpl
             );
         }
 
-        //Check current server time.
-        Instant serverTime = Instant.now();
-
         if (!serverTime.isBefore(attempt.getExpiresAt())) {
 
             attempt.setStatus(ExamAttemptStatus.EXPIRED);
-
             examAttemptRepository.save(attempt);
 
             throw new ResponseStatusException(
@@ -467,16 +469,5 @@ public class StudentExamAttemptServiceImpl
                     "Exam attempt has expired"
             );
         }
-
-        //Retrieve all previously saved answers.
-        List<ExamAnswer> answers = examAnswerRepository
-                .findAllByAttempt_IdOrderByExamQuestion_IdAsc(
-                        attemptId
-                );
-
-        //Convert entities into safe response DTOs.
-        return answers.stream()
-                .map(examAnswerMapper::toResponse)
-                .toList();
     }
 }

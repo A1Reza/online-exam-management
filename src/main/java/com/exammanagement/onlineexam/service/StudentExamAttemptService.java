@@ -6,6 +6,7 @@ import com.exammanagement.onlineexam.dto.response.ExamAnswerResponse;
 import com.exammanagement.onlineexam.dto.response.ExamAttemptResponse;
 import com.exammanagement.onlineexam.dto.response.ExamAttemptStatusResponse;
 import com.exammanagement.onlineexam.dto.response.StudentExamQuestionsResponse;
+import com.exammanagement.onlineexam.dto.response.SubmitExamResponse;
 
 import java.util.List;
 
@@ -35,6 +36,11 @@ public interface StudentExamAttemptService {
     );
 
     List<ExamAnswerResponse> getSavedAnswers(
+            Long attemptId,
+            String authenticatedUsername
+    );
+
+    SubmitExamResponse submitExam(
             Long attemptId,
             String authenticatedUsername
     );

@@ -1,13 +1,16 @@
 package com.exammanagement.onlineexam.mapper;
 
 import com.exammanagement.onlineexam.dto.response.ExamAttemptResponse;
+import com.exammanagement.onlineexam.dto.response.ExamAttemptStatusResponse;
+import com.exammanagement.onlineexam.dto.response.SubmitExamResponse;
+
 import com.exammanagement.onlineexam.entity.Exam;
 import com.exammanagement.onlineexam.entity.ExamAttempt;
 import com.exammanagement.onlineexam.entity.ExamAttemptStatus;
 import com.exammanagement.onlineexam.entity.User;
+
 import org.springframework.stereotype.Component;
-import com.exammanagement.onlineexam.dto.response.ExamAttemptStatusResponse;
-import java.time.Duration;
+
 import java.time.Duration;
 import java.time.Instant;
 
@@ -86,4 +89,16 @@ public class ExamAttemptMapper {
         );
     }
 
+    public SubmitExamResponse toSubmitResponse(
+            ExamAttempt attempt
+    ) {
+
+        return new SubmitExamResponse(
+                attempt.getId(),
+                attempt.getExam().getId(),
+                attempt.getExam().getCourse().getId(),
+                attempt.getStatus(),
+                attempt.getSubmittedAt()
+        );
+    }
 }

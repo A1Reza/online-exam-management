@@ -1,0 +1,234 @@
+# Final Exam Submission
+# Environment: local
+#
+# POST /api/student/attempts/{attemptId}/submit
+#
+# No request body for POST /submit.
+#
+# Preconditions:
+# - submitAttemptId belongs to studentUsername.
+# - submitAttemptId is IN_PROGRESS.
+# - Attempt has enough remaining time.
+# - submitMcqQuestionId belongs to the attempt's exam.
+# - submitMcqOptionId belongs to submitMcqQuestionId.
+#
+# IMPORTANT:
+# Request 14 permanently submits the attempt.
+# Run tests in order.
+
+
+### 01 - Check Attempt Status Before Submission
+# Expected: 200 OK
+# status must be IN_PROGRESS.
+GET {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Check Exam Questions
+# Expected: 200 OK
+# Verify questions are accessible.
+GET {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Check Previously Saved Answers
+# Expected: 200 OK
+# Can be [] for an unanswered exam.
+GET {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 04 - Save An Answer Before Submission
+# Expected: 200 OK
+# This should succeed while the attempt is active.
+PUT {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/questions/{{submitMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{submitMcqOptionId}},
+  "essayAnswer": null
+}
+
+
+### 05 - Verify Saved Answer Before Submission
+# Expected: 200 OK
+# The response contains the answer from request 04.
+GET {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 06 - Submit Without Authentication
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/submit
+Accept: application/json
+
+
+### 07 - Submit With Wrong Password
+# Expected: 401 Unauthorized
+POST {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/submit
+Authorization: Basic {{studentUsername}} incorrect-password
+Accept: application/json
+
+
+### 08 - Teacher Cannot Submit Student Attempt
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/submit
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 09 - Other Teacher Cannot Submit Student Attempt
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/submit
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 10 - Admin Cannot Submit Student Attempt
+# Expected: 403 Forbidden
+POST {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/submit
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 11 - Nonexistent Attempt
+# Expected: 404 Not Found
+POST {{baseUrl}}/api/student/attempts/{{missingId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 12 - Zero Attempt ID
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/student/attempts/0/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 13 - Invalid Attempt ID
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/student/attempts/abc/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 14 - Submit Exam Successfully
+# Expected: 200 OK
+#
+# Expected response:
+# status: SUBMITTED
+# submittedAt: non-null
+# attemptId: submitAttemptId
+#
+# This changes the attempt permanently.
+POST {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 15 - Verify Final Status
+# Expected: 200 OK
+# status must be SUBMITTED.
+# remainingSeconds must be 0.
+GET {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 16 - Submit Same Exam Again
+# Expected: 409 Conflict
+POST {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 17 - Attempt To Change MCQ After Submission
+# Expected: 409 Conflict
+# The previously saved answer must remain unchanged.
+PUT {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/questions/{{submitMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{submitMcqOptionId}},
+  "essayAnswer": null
+}
+
+
+### 18 - Questions Cannot Be Continued After Submission
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 19 - Saved Answers Cannot Be Resumed After Submission
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 20 - Attempt To Spoof Another Student
+# Expected: 409 Conflict
+# studentId query parameter must be ignored.
+# The authenticated student's submitted attempt stays closed.
+POST {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/submit?studentId={{anotherStudentId}}
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 21 - Attempt To Spoof Admin Username
+# Expected: 409 Conflict
+# username query parameter must be ignored.
+POST {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/submit?username=admin
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 22 - Final Status Verification
+# Expected: 200 OK
+# status: SUBMITTED
+# remainingSeconds: 0
+GET {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 23 - Optional: Submit Expired Attempt
+# Expected: 409 Conflict
+# Configure expiredAttemptId with a real expired attempt.
+POST {{baseUrl}}/api/student/attempts/{{expiredAttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 24 - Optional: Verify Expired Status
+# Expected: 200 OK
+# status: EXPIRED
+# submittedAt stays NULL in PostgreSQL.
+GET {{baseUrl}}/api/student/attempts/{{expiredAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 25 - Optional: Another Student Cannot Submit Attempt
+# Expected: 404 Not Found
+# Requires credentials of another approved student.
+POST {{baseUrl}}/api/student/attempts/{{submitAttemptId}}/submit
+Authorization: Basic {{otherStudentUsername}} {{otherStudentPassword}}
+Accept: application/json
+
+
+### 26 - Optional: Negative Attempt ID
+# Expected: 400 Bad Request
+POST {{baseUrl}}/api/student/attempts/-1/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
