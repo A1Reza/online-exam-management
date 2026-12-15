@@ -1,0 +1,237 @@
+# Phase D final integration verification
+# IntelliJ IDEA HTTP Client | Run with: local
+# NO JavaScript; run requests INDIVIDUALLY, in the order shown.
+# Use a disposable PostgreSQL test database, not real exam data.
+#
+# Required environment variables (add to local):
+#   finalCourseId, finalExamId, finalAttemptId,
+#   finalMcqQuestionId, finalMcqOption1Id, finalMcqOption2Id,
+#   finalEssayQuestionId, finalExpiredAttemptId
+# Existing: baseUrl, studentUsername, studentPassword,
+#   teacherUsername, teacherPassword, adminPassword, missingId
+#
+# PRECONDITIONS:
+# - finalCourseId is a course in which studentUsername is enrolled.
+# - finalExamId belongs to finalCourseId, has MCQ + ESSAY questions,
+#   has sufficient duration, and was NEVER attempted by this student.
+# - After request 01, COPY the returned attempt ID to finalAttemptId.
+# - Read question IDs and option IDs from request 03 and set
+#   the relevant environment variables BEFORE requests 05-08.
+# - finalExpiredAttemptId belongs to the student, comes from
+#   ANOTHER test exam, and is prepared separately for scheduler tests.
+# - DO NOT use Run All Requests. Request 11 permanently submits.
+
+### 01 - Start a fresh test exam (execute ONCE)
+# Expected: 201 Created (or the success status defined in the D.2 controller).
+# Copy returned attemptId into finalAttemptId.
+POST {{baseUrl}}/api/student/courses/{{finalCourseId}}/exams/{{finalExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Attempt is active
+# Expected: 200 OK, status IN_PROGRESS, remainingSeconds > 0.
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Read questions without answer key
+# Expected: 200 OK. No "correct" field / correct answers in JSON.
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 04 - No saved answers yet
+# Expected: 200 OK, [] for this NEW attempt.
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 05 - Save an MCQ answer
+# Expected: 200 OK, selectedOptionId == finalMcqOption1Id.
+PUT {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/questions/{{finalMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{finalMcqOption1Id}},
+  "essayAnswer": null
+}
+
+
+### 06 - Change the MCQ answer
+# Expected: 200 OK; same answer ID, selectedOptionId changed.
+PUT {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/questions/{{finalMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{finalMcqOption2Id}},
+  "essayAnswer": null
+}
+
+
+### 07 - Save an essay answer
+# Expected: 200 OK; selectedOptionId is null.
+PUT {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/questions/{{finalEssayQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": null,
+  "essayAnswer": "This is the first version of the essay answer."
+}
+
+
+### 08 - Edit the essay answer
+# Expected: 200 OK; same essay answer ID, new text.
+PUT {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/questions/{{finalEssayQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": null,
+  "essayAnswer": "This is the revised final version of the essay answer."
+}
+
+
+### 09 - Recover saved answers (simulates reload/reconnect)
+# Expected: 200 OK, exactly two saved answers if no other answers were saved.
+# Check questionId, selectedOptionId, essayAnswer and updatedAt.
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 10 - Retry starting the same exam
+# Expected: 409 Conflict: one attempt per exam/student.
+POST {{baseUrl}}/api/student/courses/{{finalCourseId}}/exams/{{finalExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 11 - FINAL SUBMIT (IRREVERSIBLE)
+# Expected: 200 OK, status SUBMITTED, submittedAt not null.
+# After submission, verify unanswered rows in PostgreSQL.
+POST {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 12 - Status after submit
+# Expected: 200 OK, status SUBMITTED, remainingSeconds 0.
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 13 - Second submit is blocked
+# Expected: 409 Conflict.
+POST {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 14 - Answer edit after submit is blocked
+# Expected: 409 Conflict; original answer stays unchanged.
+PUT {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/questions/{{finalMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{finalMcqOption1Id}},
+  "essayAnswer": null
+}
+
+
+### 15 - Resume after submit is blocked
+# Expected: 409 Conflict.
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 16 - Question retrieval after submit is blocked
+# Expected: 409 Conflict.
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 17 - Missing authentication
+# Expected: 401 Unauthorized.
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/status
+Accept: application/json
+
+
+### 18 - Teacher denied student endpoint
+# Expected: 403 Forbidden (teacher account must be APPROVED).
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/status
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 19 - Admin denied student endpoint
+# Expected: 403 Forbidden.
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/status
+Authorization: Basic admin {{adminPassword}}
+Accept: application/json
+
+
+### 20 - Nonexistent attempt
+# Expected: 404 Not Found. missingId must not exist in database.
+GET {{baseUrl}}/api/student/attempts/{{missingId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 21 - Invalid attempt ID
+# Expected: 400 Bad Request.
+GET {{baseUrl}}/api/student/attempts/0/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 22 - Separately expired attempt status
+# Expected: 200 OK, EXPIRED, remainingSeconds 0.
+# BEFORE this request, validate scheduler's automatic expiration
+# and unanswered rows DIRECTLY in PostgreSQL, without sending HTTP.
+GET {{baseUrl}}/api/student/attempts/{{finalExpiredAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 23 - Expired attempt cannot submit
+# Expected: 409 Conflict.
+POST {{baseUrl}}/api/student/attempts/{{finalExpiredAttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 24 - Expired attempt cannot retrieve saved answers
+# Expected: 409 Conflict.
+GET {{baseUrl}}/api/student/attempts/{{finalExpiredAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+# D.F3 TEACHER MUTATION CHECKS:
+# Rerun http-requests/44-exam-content-protection.http using its
+# ACTUAL verified Teacher Controller paths. On a started exam,
+# edit/delete exam, assign/remove question, change points,
+# edit/delete a linked bank question and its options => 409.
+# On an unstarted exam / unlinked question, permitted mutations
+# must continue to work. Verify shared questions as well.
+#
+# CONCURRENCY CHECK (manual): use a separate disposable attempt,
+# fire Save and Submit simultaneously in two IntelliJ windows.
+# Only serializable outcomes are acceptable; after SUBMITTED,
+# no Save may commit. Repeated Submit => one 200 and one 409.
