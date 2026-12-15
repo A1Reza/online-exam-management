@@ -1,0 +1,285 @@
+# Final Project Regression Tests
+# Environment: local
+#
+# Run each request separately.
+# Use a dedicated test database.
+#
+# Required:
+# baseUrl
+# studentUsername, studentPassword
+# teacherUsername, teacherPassword
+# missingId
+# e1CourseId, e1ExamId
+# e4CourseId, e4ExamId, e4AttemptId
+# e4AnsweredExamQuestionId
+# e4McqExamQuestionId
+# e5GradedAttemptId
+# finalAttemptId, finalMcqQuestionId
+# finalMcqOption1Id
+#
+# Optional:
+# e5PendingAttemptId
+# e5ActiveAttemptId
+# e5ExpiredGradedAttemptId
+# e5OtherStudentAttemptId
+# otherTeacherUsername, otherTeacherPassword
+#
+# Important:
+# Requests 22-25 change an essay grade.
+# They are ONLY for a test essay whose maximum is 5.00.
+# For those tests e5GradedAttemptId must equal e4AttemptId.
+
+
+### 01 - Final Result Of Fully Graded Attempt
+# Expected: 200 OK
+# All grades have been recorded.
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Repeated Final Result
+# Expected: 200 OK
+# Same score if grades did not change.
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Incomplete Grading Must Hide Result
+# OPTIONAL
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{e5PendingAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 04 - Active Exam Must Hide Result
+# OPTIONAL
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{e5ActiveAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 05 - Expired And Fully Graded Attempt
+# OPTIONAL
+# Expected: 200 OK
+# status = EXPIRED
+GET {{baseUrl}}/api/student/attempts/{{e5ExpiredGradedAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 06 - Teacher Views Participant Summary
+# Expected: 200 OK
+# participantCount and completedCount are correct.
+GET {{baseUrl}}/api/teacher/courses/{{e1CourseId}}/exams/{{e1ExamId}}/participants
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 07 - Teacher Views Completed Essay Answers
+# Expected: 200 OK
+# Essay text and awardedPoints are correct.
+GET {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 08 - Completed Attempt Status
+# Expected: 200 OK
+# status = SUBMITTED or EXPIRED
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 09 - Repeated Submit Is Blocked
+# Expected: 409 Conflict
+# No grade or answer can change.
+POST {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 10 - Saving An Answer After Submit Is Blocked
+# Expected: 409 Conflict
+PUT {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/questions/{{finalMcqQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{finalMcqOption1Id}},
+  "essayAnswer": null
+}
+
+
+### 11 - Resume After Submit Is Blocked
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 12 - Questions After Submit Are Blocked
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{finalAttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 13 - Result Without Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Accept: application/json
+
+
+### 14 - Result With Invalid Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Authorization: Basic {{studentUsername}} wrong-password
+Accept: application/json
+
+
+### 15 - Teacher Cannot Access Student Result
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 16 - Student Cannot Access Teacher Participant List
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/teacher/courses/{{e1CourseId}}/exams/{{e1ExamId}}/participants
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 17 - Missing Attempt
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/student/attempts/{{missingId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 18 - Invalid Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/0/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 19 - Invalid Attempt ID Type
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/abc/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 20 - Another Student's Attempt
+# OPTIONAL
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/student/attempts/{{e5OtherStudentAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 21 - Another Teacher Cannot View Essay Answers
+# OPTIONAL
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+# -----------------------------------
+# CONTROLLED GRADE MUTATION TESTS
+# Requests 22-25
+#
+# Only use when:
+# - e4AnsweredExamQuestionId is an answered ESSAY.
+# - maxPoints = 5.00.
+# - e5GradedAttemptId = e4AttemptId.
+# - all questions of that attempt are already graded.
+#
+# These requests MODIFY the test database.
+# -----------------------------------
+
+
+### 22 - Change An Essay Grade
+# Expected: 200 OK
+# awardedPoints = 4.00
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 4.00
+}
+
+
+### 23 - Student Sees Updated Final Result
+# Expected: 200 OK
+# awardedPoints and percentage reflect the new grade.
+# maxPoints stays unchanged.
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 24 - Restore The Original Test Grade
+# Expected: 200 OK
+# awardedPoints = 5.00
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 5.00
+}
+
+
+### 25 - Final Result After Grade Restoration
+# Expected: 200 OK
+# Final score returns to its original test value.
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 26 - Invalid Negative Essay Grade
+# Expected: 400 Bad Request
+# Previously saved grade must remain unchanged.
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": -1.00
+}
+
+
+### 27 - Attempt To Manually Grade An MCQ
+# Expected: 409 Conflict
+# Automatically calculated grade must not change.
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4McqExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 1.00
+}
+
+
+### 28 - Final Essay Review
+# Expected: 200 OK
+# The student's answer text remains unchanged.
+GET {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
