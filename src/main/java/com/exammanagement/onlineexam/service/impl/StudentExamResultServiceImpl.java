@@ -42,7 +42,7 @@ public class StudentExamResultServiceImpl
             String authenticatedUsername
     ) {
 
-        // 1. Find an attempt owned by this student.
+        //Find an attempt owned by this student.
         ExamAttempt attempt = examAttemptRepository
                 .findByIdAndStudent_Username(
                         attemptId,
@@ -53,7 +53,7 @@ public class StudentExamResultServiceImpl
                         "Exam attempt not found"
                 ));
 
-        // 2. The exam must be completed.
+        //The exam must be completed.
         ExamAttemptStatus status = attempt.getStatus();
 
         if (status != ExamAttemptStatus.SUBMITTED
@@ -67,7 +67,7 @@ public class StudentExamResultServiceImpl
 
         Long examId = attempt.getExam().getId();
 
-        // 3. Load all questions in this exam.
+        //Load all questions in this exam.
         List<ExamQuestion> examQuestions =
                 examQuestionRepository
                         .findAllByExam_IdOrderByIdAsc(
@@ -81,14 +81,14 @@ public class StudentExamResultServiceImpl
             );
         }
 
-        // 4. Load all saved answers and their grades.
+        //Load all saved answers and their grades.
         List<ExamAnswer> savedAnswers =
                 examAnswerRepository
                         .findAllByAttempt_IdOrderByExamQuestion_IdAsc(
                                 attemptId
                         );
 
-        // 5. Index answers by ExamQuestion ID.
+        //Index answers by ExamQuestion ID.
         Map<Long, ExamAnswer> answersByQuestionId =
                 new HashMap<>();
 
@@ -111,7 +111,7 @@ public class StudentExamResultServiceImpl
             }
         }
 
-        // 6. Every exam question must have an answer row.
+        //Every exam question must have an answer row.
         if (savedAnswers.size() != examQuestions.size()) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -125,7 +125,7 @@ public class StudentExamResultServiceImpl
         BigDecimal totalMaxPoints =
                 BigDecimal.ZERO.setScale(2);
 
-        // 7. Check every grade and calculate the totals.
+        //Check every grade and calculate the totals.
         for (ExamQuestion examQuestion : examQuestions) {
 
             ExamAnswer answer =
@@ -146,7 +146,7 @@ public class StudentExamResultServiceImpl
             BigDecimal awardedPoints =
                     answer.getAwardedPoints();
 
-            // Null means the question is not graded yet.
+            //Null means the question is not graded yet.
             if (awardedPoints == null) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
@@ -154,7 +154,7 @@ public class StudentExamResultServiceImpl
                 );
             }
 
-            // Reject invalid or inconsistent grade data.
+            //Reject invalid or inconsistent grade data.
             if (maximumPoints == null
                     || maximumPoints.signum() <= 0
                     || awardedPoints.signum() < 0
@@ -177,7 +177,7 @@ public class StudentExamResultServiceImpl
                     );
         }
 
-        // 8. Prevent division by zero.
+        //Prevent division by zero.
         if (totalMaxPoints.signum() <= 0) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -185,7 +185,7 @@ public class StudentExamResultServiceImpl
             );
         }
 
-        // 9. Calculate the result percentage.
+        //Calculate the result percentage.
         BigDecimal percentage = totalAwardedPoints
                 .multiply(BigDecimal.valueOf(100))
                 .divide(
@@ -194,7 +194,6 @@ public class StudentExamResultServiceImpl
                         RoundingMode.HALF_UP
                 );
 
-        // 10. Return the final result.
         return new StudentExamResultResponse(
                 attempt.getId(),
                 examId,
