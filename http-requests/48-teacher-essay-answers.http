@@ -1,0 +1,124 @@
+# View Essay Answers - Teacher
+# Environment: local
+#
+#
+# Preconditions:
+# - e2AttemptId belongs to e2ExamId.
+# - e2AttemptId is SUBMITTED from E.2.
+# - The exam contains at least one ESSAY question.
+#
+# Optional:
+# - e3ActiveAttemptId is IN_PROGRESS in the same exam.
+# - e3ExpiredAttemptId is EXPIRED in the same exam.
+# - e3WrongExamAttemptId belongs to a different exam.
+#
+# Run requests individually.
+
+
+### 01 - Teacher Views Completed Essay Answers
+# Expected: 200 OK
+# status = SUBMITTED
+# Only ESSAY questions in answers.
+# essayQuestionCount matches the list size.
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/{{e2AttemptId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 02 - Repeat Read-Only Request
+# Expected: 200 OK
+# Same answers, same points, no database changes.
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/{{e2AttemptId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 03 - Student Cannot Read Teacher Grading API
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/{{e2AttemptId}}/essay-answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 04 - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/{{e2AttemptId}}/essay-answers
+Accept: application/json
+
+
+### 05 - Admin Cannot Use Teacher Endpoint
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/{{e2AttemptId}}/essay-answers
+Authorization: Basic {{adminUsername}} {{adminPassword}}
+Accept: application/json
+
+
+### 06 - Attempt Does Not Exist
+# Expected: 404 Not Found
+# missingId must not exist in exam_attempt.
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/{{missingId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 07 - Exam Does Not Exist
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{missingId}}/attempts/{{e2AttemptId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 08 - Invalid Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/0/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 09 - Negative Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/-1/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 10 - Invalid Attempt ID Type
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/abc/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 11 - Active Attempt
+# OPTIONAL
+# Expected: 409 Conflict
+# The teacher cannot see unfinished essay answers.
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/{{e3ActiveAttemptId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 12 - Expired Attempt
+# OPTIONAL
+# Expected: 200 OK
+# status = EXPIRED
+# Unanswered essays have essayAnswer = null.
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/{{e3ExpiredAttemptId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 13 - Attempt Belongs To Another Exam
+# OPTIONAL
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/{{e3WrongExamAttemptId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 14 - Another Teacher Cannot Read The Answers
+# OPTIONAL
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts/{{e2AttemptId}}/essay-answers
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
