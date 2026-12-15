@@ -88,4 +88,10 @@ public interface ExamAttemptRepository
     );
 
     boolean existsByExam_Id(Long examId);
+
+    //Fetch exam participants with student data.
+    @EntityGraph(attributePaths = "student")
+    List<ExamAttempt> findAllByExam_IdOrderByIdAsc(
+            Long examId
+    );
 }

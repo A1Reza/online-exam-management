@@ -1,0 +1,106 @@
+# Phase E
+# Teacher Exam Participants
+# Environment: local
+# No JavaScript.
+#
+# Run requests individually.
+# Use a dedicated test exam.
+
+
+### 01 - Participants Before First Attempt
+# Expected: 200 OK
+# For a fresh exam:
+# participantCount = 0
+# completedCount = 0
+# participants = []
+GET {{baseUrl}}/api/teacher/courses/{{e1CourseId}}/exams/{{e1ExamId}}/participants
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 02 - Student Starts Exam
+# Expected: Success according to D.2
+# Run only if the student has not started this exam.
+# Set e1AttemptId to the returned attempt ID.
+POST {{baseUrl}}/api/student/courses/{{e1CourseId}}/exams/{{e1ExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Teacher Refreshes Participant List
+# Expected: 200 OK
+# For a fresh exam with one participant:
+# participantCount = 1
+# completedCount = 0
+# status = IN_PROGRESS
+GET {{baseUrl}}/api/teacher/courses/{{e1CourseId}}/exams/{{e1ExamId}}/participants
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 04 - Student Submits Exam
+# Expected: 200 OK
+# status = SUBMITTED
+# Irreversible operation.
+POST {{baseUrl}}/api/student/attempts/{{e1AttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 05 - Teacher Refreshes After Submission
+# Expected: 200 OK
+# participantCount = 1
+# completedCount = 1
+# status = SUBMITTED
+GET {{baseUrl}}/api/teacher/courses/{{e1CourseId}}/exams/{{e1ExamId}}/participants
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 06 - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/teacher/courses/{{e1CourseId}}/exams/{{e1ExamId}}/participants
+Accept: application/json
+
+
+### 07 - Student Access Denied
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/teacher/courses/{{e1CourseId}}/exams/{{e1ExamId}}/participants
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 08 - Another Teacher's Exam
+# Expected: 404 Not Found
+# Configure the second teacher's credentials.
+GET {{baseUrl}}/api/teacher/courses/{{e1CourseId}}/exams/{{e1ExamId}}/participants
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Accept: application/json
+
+
+### 09 - Nonexistent Exam
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/teacher/courses/{{e1CourseId}}/exams/{{missingId}}/participants
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 10 - Invalid Course ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/teacher/courses/0/exams/{{e1ExamId}}/participants
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 11 - Negative Exam ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/teacher/courses/{{e1CourseId}}/exams/-1/participants
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 12 - Invalid Exam ID Type
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/teacher/courses/{{e1CourseId}}/exams/abc/participants
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
