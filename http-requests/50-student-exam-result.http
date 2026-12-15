@@ -1,0 +1,123 @@
+# Final Exam Result
+# Environment: local
+#
+# Preconditions:
+# - e5GradedAttemptId belongs to studentUsername.
+# - Its status is SUBMITTED or EXPIRED.
+# - Every question has awardedPoints != null.
+#
+# Optional test attempts:
+# - e5PendingAttemptId: completed but not fully graded.
+# - e5ActiveAttemptId: IN_PROGRESS.
+# - e5ExpiredGradedAttemptId: EXPIRED and fully graded.
+# - e5OtherStudentAttemptId: owned by another student.
+#
+# Run requests individually.
+
+
+### 01 - View Fully Graded Exam Result
+# Expected: 200 OK
+# awardedPoints = sum of all question grades.
+# maxPoints = sum of all question maximum points.
+# percentage = awardedPoints / maxPoints * 100.
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Repeat Result Request
+# Expected: 200 OK
+# Same result if no grade has changed.
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Grading Is Not Complete
+# OPTIONAL
+# Expected: 409 Conflict
+# At least one awardedPoints is NULL.
+GET {{baseUrl}}/api/student/attempts/{{e5PendingAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 04 - Exam Is Still In Progress
+# OPTIONAL
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{e5ActiveAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 05 - Expired And Fully Graded Attempt
+# OPTIONAL
+# Expected: 200 OK
+# status: EXPIRED
+# Final score is calculated normally.
+GET {{baseUrl}}/api/student/attempts/{{e5ExpiredGradedAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 06 - No Authentication
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Accept: application/json
+
+
+### 07 - Teacher Cannot View Student Result Endpoint
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 08 - Admin Cannot View Student Result Endpoint
+# Expected: 403 Forbidden
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Authorization: Basic {{adminUsername}} {{adminPassword}}
+Accept: application/json
+
+
+### 09 - Another Student's Attempt
+# OPTIONAL
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/student/attempts/{{e5OtherStudentAttemptId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 10 - Attempt Does Not Exist
+# Expected: 404 Not Found
+GET {{baseUrl}}/api/student/attempts/{{missingId}}/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 11 - Zero Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/0/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 12 - Negative Attempt ID
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/-1/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 13 - Invalid Attempt ID Type
+# Expected: 400 Bad Request
+GET {{baseUrl}}/api/student/attempts/abc/result
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 14 - Wrong Password
+# Expected: 401 Unauthorized
+GET {{baseUrl}}/api/student/attempts/{{e5GradedAttemptId}}/result
+Authorization: Basic {{studentUsername}} incorrect-password
+Accept: application/json
