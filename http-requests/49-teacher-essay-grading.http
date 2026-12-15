@@ -1,0 +1,265 @@
+# Manual Essay Grading
+# Environment: local
+#
+#
+# Preconditions:
+# - e4AttemptId belongs to e4ExamId.
+# - Attempt is SUBMITTED or EXPIRED.
+# - Answered essay has maxPoints = 5.00.
+# - Unanswered essay has no text.
+# - Use dedicated test data.
+#
+# Optional IDs:
+# e4ActiveAttemptId
+# e4OtherExamAttemptId
+# e4OtherExamQuestionId
+#
+# Run requests individually.
+
+
+### 01 - Review Essay Answers Before Grading
+# Expected: 200 OK
+# Newly finalized essays have awardedPoints = null.
+GET {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 02 - Grade Answered Essay
+# Expected: 200 OK
+# awardedPoints = 3.50
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 3.50
+}
+
+
+### 03 - Review Saved Grade
+# Expected: 200 OK
+# answered essay awardedPoints = 3.50
+GET {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 04 - Update Existing Grade
+# Expected: 200 OK
+# awardedPoints = 4.50
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 4.50
+}
+
+
+### 05 - Award Maximum Points
+# Expected: 200 OK
+# awardedPoints = 5.00
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 5.00
+}
+
+
+### 06 - Grade Above Maximum
+# Expected: 400 Bad Request
+# Existing grade must remain unchanged.
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 5.01
+}
+
+
+### 07 - Negative Grade
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": -1.00
+}
+
+
+### 08 - Missing Grade
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+
+### 09 - More Than Two Decimal Places
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 3.555
+}
+
+
+### 10 - Positive Points For Unanswered Essay
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4UnansweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 1.00
+}
+
+
+### 11 - Zero Points For Unanswered Essay
+# Expected: 200 OK
+# awardedPoints = 0.00
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4UnansweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 0.00
+}
+
+
+### 12 - Attempt To Manually Grade An MCQ
+# Expected: 409 Conflict
+# Automatic MCQ points must remain unchanged.
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4McqExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 1.00
+}
+
+
+### 13 - Verify Final Essay Grades
+# Expected: 200 OK
+# Answered essay = 5.00
+# Unanswered essay = 0.00
+GET {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 14 - No Authentication
+# Expected: 401 Unauthorized
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 1.00
+}
+
+
+### 15 - Student Cannot Grade
+# Expected: 403 Forbidden
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 1.00
+}
+
+
+### 16 - Other Teacher Cannot Grade
+# Optional: requires second teacher credentials.
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{otherTeacherUsername}} {{otherTeacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 1.00
+}
+
+
+### 17 - Missing Attempt
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{missingId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 1.00
+}
+
+
+### 18 - Invalid Exam Question ID
+# Expected: 400 Bad Request
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/0/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 1.00
+}
+
+
+### 19 - Grade Before Exam Completion
+# Optional: needs IN_PROGRESS attempt in this exam.
+# Expected: 409 Conflict
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4ActiveAttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 1.00
+}
+
+
+### 20 - Attempt Belongs To Another Exam
+# Optional: needs an attempt of another exam.
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4OtherExamAttemptId}}/essay-answers/{{e4AnsweredExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 1.00
+}
+
+
+### 21 - Question Assignment Belongs To Another Exam
+# Optional: other question assignment must exist.
+# Expected: 404 Not Found
+PUT {{baseUrl}}/api/teacher/courses/{{e4CourseId}}/exams/{{e4ExamId}}/attempts/{{e4AttemptId}}/essay-answers/{{e4OtherExamQuestionId}}/grade
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "awardedPoints": 1.00
+}
