@@ -1,0 +1,119 @@
+# Automatic Multiple-Choice Grading
+# Environment: local
+#
+#
+# Preconditions:
+# - Use a NEW exam attempt.
+# - Exam contains at least 3 MCQs and 1 essay.
+# - CorrectOptionId is the correct option of CorrectQuestionId.
+# - WrongOptionId is an incorrect option of WrongQuestionId.
+# - Leave the remaining MCQ and essay unanswered.
+#
+# Run requests individually, in order.
+
+
+### 01 - Start A New Exam
+# Expected: success according to D.2
+# Run only once.
+# Copy returned attemptId to e2AttemptId.
+POST {{baseUrl}}/api/student/courses/{{e2CourseId}}/exams/{{e2ExamId}}/attempts
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Retrieve Exam Questions
+# Expected: 200 OK
+# No correct option indicator.
+GET {{baseUrl}}/api/student/attempts/{{e2AttemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 03 - Save Correct MCQ Answer
+# Expected: 200 OK
+PUT {{baseUrl}}/api/student/attempts/{{e2AttemptId}}/questions/{{e2CorrectQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{e2CorrectOptionId}},
+  "essayAnswer": null
+}
+
+
+### 04 - Save Incorrect MCQ Answer
+# Expected: 200 OK
+PUT {{baseUrl}}/api/student/attempts/{{e2AttemptId}}/questions/{{e2WrongQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{e2WrongOptionId}},
+  "essayAnswer": null
+}
+
+
+### 05 - Check Saved Answers
+# Expected: 200 OK
+# Two answers saved.
+# No awardedPoints or correct answer is exposed.
+GET {{baseUrl}}/api/student/attempts/{{e2AttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 06 - Submit Exam
+# Expected: 200 OK
+# status: SUBMITTED
+#
+# This triggers automatic MCQ grading.
+# After this request, verify points using PostgreSQL.
+POST {{baseUrl}}/api/student/attempts/{{e2AttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 07 - Check Attempt Status
+# Expected: 200 OK
+# status: SUBMITTED
+GET {{baseUrl}}/api/student/attempts/{{e2AttemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 08 - Teacher Checks Participant Status
+# Expected: 200 OK
+# Student appears with SUBMITTED status.
+GET {{baseUrl}}/api/teacher/courses/{{e2CourseId}}/exams/{{e2ExamId}}/participants
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 09 - Repeated Submission
+# Expected: 409 Conflict
+# Graded points must remain unchanged.
+POST {{baseUrl}}/api/student/attempts/{{e2AttemptId}}/submit
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 10 - Cannot Edit A Graded Attempt
+# Expected: 409 Conflict
+PUT {{baseUrl}}/api/student/attempts/{{e2AttemptId}}/questions/{{e2WrongQuestionId}}/answer
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "selectedOptionId": {{e2WrongOptionId}},
+  "essayAnswer": null
+}
+
+
+### 11 - No Access To Answers After Submission
+# Expected: 409 Conflict
+GET {{baseUrl}}/api/student/attempts/{{e2AttemptId}}/answers
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json

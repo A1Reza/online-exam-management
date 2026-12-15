@@ -1,12 +1,16 @@
 package com.exammanagement.onlineexam.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
@@ -87,4 +91,13 @@ public class ExamAnswer {
             nullable = false
     )
     private Instant updatedAt;
+
+    @DecimalMin(value = "0.00")
+    @Digits(integer = 8, fraction = 2)
+    @Column(
+            name = "awarded_points",
+            precision = 10,
+            scale = 2
+    )
+    private BigDecimal awardedPoints;
 }
