@@ -16,6 +16,7 @@ import com.exammanagement.onlineexam.repository.ExamQuestionRepository;
 import com.exammanagement.onlineexam.repository.ExamRepository;
 import com.exammanagement.onlineexam.repository.QuestionOptionRepository;
 import com.exammanagement.onlineexam.repository.QuestionRepository;
+import com.exammanagement.onlineexam.service.ExamContentProtectionService;
 import com.exammanagement.onlineexam.service.TeacherExamQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -40,6 +41,7 @@ public class TeacherExamQuestionServiceImpl
     private final ExamQuestionRepository examQuestionRepository;
 
     private final ExamQuestionMapper examQuestionMapper;
+    private final ExamContentProtectionService examContentProtectionService;
 
     @Override
     @Transactional
@@ -81,6 +83,12 @@ public class TeacherExamQuestionServiceImpl
                         HttpStatus.NOT_FOUND,
                         "Question not found or not created by you in this course"
                 ));
+
+        //Lock the question and destination exam before changing assignments.
+        examContentProtectionService.ensureQuestionCanBeAssigned(
+                examId,
+                question.getId()
+        );
 
         boolean alreadyAdded = examQuestionRepository
                 .existsByExam_IdAndQuestion_Id(
@@ -248,6 +256,9 @@ public class TeacherExamQuestionServiceImpl
                         "Question assignment not found in this exam"
                 ));
 
+        //No point changes after an exam has an attempt.
+        examContentProtectionService.ensureExamEditable(examId);
+
         examQuestionMapper.updatePoints(
                 request,
                 examQuestion
@@ -301,6 +312,9 @@ public class TeacherExamQuestionServiceImpl
                         HttpStatus.NOT_FOUND,
                         "Question assignment not found in this exam"
                 ));
+
+        //Do not remove a question after an exam has an attempt.
+        examContentProtectionService.ensureExamEditable(examId);
 
         //Delete ONLY the association.
         examQuestionRepository.delete(examQuestion);

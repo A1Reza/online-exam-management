@@ -10,6 +10,7 @@ import com.exammanagement.onlineexam.mapper.ExamMapper;
 import com.exammanagement.onlineexam.repository.CourseRepository;
 import com.exammanagement.onlineexam.repository.ExamQuestionRepository;
 import com.exammanagement.onlineexam.repository.ExamRepository;
+import com.exammanagement.onlineexam.service.ExamContentProtectionService;
 import com.exammanagement.onlineexam.service.TeacherExamService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,7 @@ public class TeacherExamServiceImpl implements TeacherExamService {
     private final CourseRepository courseRepository;
     private final ExamQuestionRepository examQuestionRepository;
     private final ExamMapper examMapper;
+    private final ExamContentProtectionService examContentProtectionService;
 
     @Override
     @Transactional
@@ -116,6 +118,9 @@ public class TeacherExamServiceImpl implements TeacherExamService {
                         "Exam not found or not created by you"
                 ));
 
+        //Freeze exam settings after the first attempt.
+        examContentProtectionService.ensureExamEditable(examId);
+
         examMapper.updateEntity(request, exam);
 
         return examMapper.toResponse(
@@ -151,6 +156,9 @@ public class TeacherExamServiceImpl implements TeacherExamService {
                         HttpStatus.NOT_FOUND,
                         "Exam not found or not created by you"
                 ));
+
+        //Even a previously completed attempt keeps this exam protected.
+        examContentProtectionService.ensureExamEditable(examId);
 
         //Restrict deletion while the exam contains questions.
         if (examQuestionRepository.existsByExam_Id(examId)) {

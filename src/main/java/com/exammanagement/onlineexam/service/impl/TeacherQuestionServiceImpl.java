@@ -17,6 +17,7 @@ import com.exammanagement.onlineexam.repository.CourseRepository;
 import com.exammanagement.onlineexam.repository.ExamQuestionRepository;
 import com.exammanagement.onlineexam.repository.QuestionOptionRepository;
 import com.exammanagement.onlineexam.repository.QuestionRepository;
+import com.exammanagement.onlineexam.service.ExamContentProtectionService;
 import com.exammanagement.onlineexam.service.TeacherQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -44,6 +45,7 @@ public class TeacherQuestionServiceImpl
 
     private final QuestionMapper questionMapper;
     private final QuestionOptionMapper questionOptionMapper;
+    private final ExamContentProtectionService examContentProtectionService;
 
     @Override
     @Transactional
@@ -240,6 +242,9 @@ public class TeacherQuestionServiceImpl
                         "Multiple-choice question not found or not owned by you"
                 ));
 
+        //Protect text, correct options and option IDs after first attempt.
+        examContentProtectionService.ensureQuestionEditable(questionId);
+
         if (request.title().trim().length() < 3) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -369,6 +374,9 @@ public class TeacherQuestionServiceImpl
                         "Essay question not found or not owned by you"
                 ));
 
+        //Prevent edits to questions referenced by started exams.
+        examContentProtectionService.ensureQuestionEditable(questionId);
+
         if (request.title().trim().length() < 3) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -414,6 +422,9 @@ public class TeacherQuestionServiceImpl
                         HttpStatus.NOT_FOUND,
                         "Question not found or not created by you"
                 ));
+
+        //Check linked attempts before deleting a bank question.
+        examContentProtectionService.ensureQuestionEditable(questionId);
 
         //Restrict deletion while the question is used in exams.
         if (examQuestionRepository.existsByQuestion_Id(questionId)) {

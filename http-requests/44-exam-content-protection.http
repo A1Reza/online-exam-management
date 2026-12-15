@@ -1,0 +1,52 @@
+# Protect Exam Content After First Attempt
+# Environment: local
+#
+# No JavaScript.
+#
+# Use a dedicated test exam.
+# protectedExamId has at least one ExamAttempt.
+# protectedLinkId is an ExamQuestion ID in that exam.
+# protectedQuestionId is a Question ID in that exam.
+#
+# IMPORTANT:
+# Run mutation tests only AFTER adding all guards.
+
+
+### 01 - Verify Student Attempt Exists
+# Expected: 200 OK
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/status
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json
+
+
+### 02 - Teacher Tries To Change Question Points
+# Expected: 409 Conflict
+PUT {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{protectedExamId}}/questions/{{protectedLinkId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "points": 5.00
+}
+
+
+### 03 - Teacher Tries To Remove A Question
+# Expected: 409 Conflict
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/exams/{{protectedExamId}}/questions/{{protectedLinkId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 04 - Teacher Tries To Delete A Linked Question
+# Expected: 409 Conflict
+DELETE {{baseUrl}}/api/teacher/courses/{{examCourseId}}/questions/{{protectedQuestionId}}
+Authorization: Basic {{teacherUsername}} {{teacherPassword}}
+Accept: application/json
+
+
+### 05 - Attempt Still Has Its Questions
+# Expected: 200 OK if the attempt is still active.
+GET {{baseUrl}}/api/student/attempts/{{attemptId}}/questions
+Authorization: Basic {{studentUsername}} {{studentPassword}}
+Accept: application/json

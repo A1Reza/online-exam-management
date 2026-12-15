@@ -81,5 +81,11 @@ public interface ExamAttemptRepository
             @Param("activeStatus") ExamAttemptStatus activeStatus,
             @Param("serverTime") Instant serverTime,
             Pageable pageable
+            /*
+            In the new method, we use `Pageable` so that the scheduler processes a maximum specified number of attempts during each execution,
+            preventing the creation of an excessively large transaction.
+            */
     );
+
+    boolean existsByExam_Id(Long examId);
 }

@@ -28,10 +28,10 @@ import com.exammanagement.onlineexam.repository.CourseEnrollmentRepository;
 import com.exammanagement.onlineexam.repository.ExamAnswerRepository;
 import com.exammanagement.onlineexam.repository.ExamAttemptRepository;
 import com.exammanagement.onlineexam.repository.ExamQuestionRepository;
-import com.exammanagement.onlineexam.repository.ExamRepository;
 import com.exammanagement.onlineexam.repository.QuestionOptionRepository;
 
 import com.exammanagement.onlineexam.service.ExamAnswerFinalizationService;
+import com.exammanagement.onlineexam.service.ExamContentProtectionService;
 import com.exammanagement.onlineexam.service.StudentExamAttemptService;
 
 import lombok.RequiredArgsConstructor;
@@ -53,7 +53,6 @@ public class StudentExamAttemptServiceImpl
         implements StudentExamAttemptService {
 
     private final CourseEnrollmentRepository courseEnrollmentRepository;
-    private final ExamRepository examRepository;
     private final ExamQuestionRepository examQuestionRepository;
     private final ExamAttemptRepository examAttemptRepository;
     private final QuestionOptionRepository questionOptionRepository;
@@ -64,6 +63,8 @@ public class StudentExamAttemptServiceImpl
 
     //Shared finalization logic.
     private final ExamAnswerFinalizationService finalizationService;
+
+    private final ExamContentProtectionService examContentProtectionService;
 
     @Override
     @Transactional
@@ -85,15 +86,10 @@ public class StudentExamAttemptServiceImpl
 
         User student = enrollment.getStudent();
 
-        Exam exam = examRepository
-                .findByIdAndCourse_Id(
-                        examId,
-                        courseId
-                )
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Exam not found in this course"
-                ));
+        Exam exam = examContentProtectionService.lockExamForStart(
+                courseId,
+                examId
+        );
 
         boolean alreadyStarted = examAttemptRepository
                 .existsByExam_IdAndStudent_Id(
