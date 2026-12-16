@@ -45,7 +45,14 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
                                 "/v3/api-docs",
-                                "/v3/api-docs/**"
+                                "/v3/api-docs/**",
+                                "/",
+                                "/index.html",
+                                "/*.css",
+                                "/*.js",
+                                "/*.svg",
+                                "/favicon.ico",
+                                "/api/auth/register"
                         ).permitAll()
 
                         .requestMatchers(

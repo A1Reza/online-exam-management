@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 230">
+<defs>
+<linearGradient id="a" x2="0.9" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ddebfa"/></linearGradient>
+<linearGradient id="b"><stop stop-color="#6650df"/><stop offset="1" stop-color="#967ffc"/></linearGradient>
+</defs>
+<circle cx="200" cy="141" r="118" fill="#abe9db"/>
+<ellipse cx="198" cy="203" rx="155" ry="12" fill="#acdcd4"/>
+<g fill="none" stroke="#fff" stroke-dasharray="6 6" stroke-width="2"><path d="M92 159Q-4 108 80 70T320 88Q433 138 335 175"/></g>
+<g transform="translate(126 21) rotate(9 80 90)">
+<rect width="146" height="174" rx="16" fill="#163947"/>
+<rect width="140" height="170" rx="15" fill="#216070"/>
+<rect x="11" y="12" width="118" height="146" rx="7" fill="url(#a)"/>
+<rect x="40" y="-2" width="61" height="23" rx="7" fill="#ffb448"/>
+<path stroke="#b3c9d5" stroke-width="6" stroke-linecap="round" d="M58 52h48 M58 85h38 M58 118h44"/>
+<path d="M28 52l6 6 12-15 M28 85l6 6 12-15 M28 118l6 6 12-15" stroke="#0aaa8c" stroke-width="6" fill="none" stroke-linecap="round"/>
+</g>
+<g transform="rotate(28 301 113)">
+<path d="M286 36q11-10 22 0v17h-22" fill="#ff807c"/>
+<path d="M286 51h22v118h-22" fill="#ffce55"/><path d="M301 51h7v118h-7" fill="#f3a229"/>
+<path d="M286 169h22l-11 27" fill="#fff3cf"/><path d="M293 186h8l-4 10" fill="#173844"/>
+<path d="M286 51h22" stroke="#f8f6ff" stroke-width="8"/></g>
+<path d="M203 167H81q-21 17 0 35h122" fill="#fff" stroke="#188e85" stroke-width="7"/>
+<path d="M88 185h108" stroke="#cae1e9" stroke-width="4"/>
+<rect x="54" y="139" width="143" height="29" rx="10" fill="url(#b)"/>
+<path stroke="#c7bcff" stroke-width="4" d="M71 140v27m9-27v27m94-27v27"/>
+<g transform="translate(77 105) rotate(-12)">
+<path d="M-21 0v24q34 24 68 0V0" fill="#295167"/><path d="M-44 0L13-24 70 0 13 23" fill="#15354b"/>
+<path d="M13 0L-29 3v32" fill="none" stroke="#ffca59" stroke-width="4"/><circle cx="-29" cy="35" r="5" fill="#ffca59"/></g>
+<g fill="#fff"><path id="s" d="M87 30l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/><use href="#s" x="262" y="89"/><use href="#s" x="191" y="-19"/></g></svg>
