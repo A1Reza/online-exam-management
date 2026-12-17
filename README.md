@@ -1,337 +1,264 @@
 # Online Exam Management System
 
-![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.3-6DB33F?logo=springboot&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white) ![License](https://img.shields.io/badge/License-MIT-blue)
+[![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)](pom.xml) [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.3-6DB33F?logo=springboot&logoColor=white)](pom.xml) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](#configuration) [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](#quick-start) [![Swagger UI](https://img.shields.io/badge/Swagger-UI-85EA2D?logo=swagger&logoColor=85EA2D)](#api-documentation) [![MIT License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-A full-stack web application for managing the online examination lifecycle, from user registration and course enrollment to exam creation, timed participation, grading, and results. Built with Java, Spring Boot, and PostgreSQL, it provides a RESTful backend and a bilingual web interface for administrators, teachers, and students.
+Run timed exams in **English or Persian**. Teachers build exams from course question banks, students save answers as they work, and administrators manage access. The server enforces deadlines even when a student closes the browser.
 
-## Table of Contents
+[Quick start](#quick-start) · [First exam](#run-your-first-exam) · [Swagger & API](#api-documentation) · [Grading](#deadlines-and-grading) · [Architecture](#architecture) · [Testing](#testing) · [Troubleshooting](#troubleshooting)
 
-- [Features](#features)
-- [Technology Stack](#technology-stack)
-- [Architecture](#architecture)
-- [Domain Model](#domain-model)
-- [Getting Started](#getting-started)
-- [API Documentation](#api-documentation)
-- [Examination Workflow](#examination-workflow)
-- [Security and Validation](#security-and-validation)
-- [Testing](#testing)
-- [Troubleshooting](#troubleshooting)
-- [License](#license)
+## Quick start
 
-## Features
-
-### Administrator
-
-- Review, approve, reject, and update registered users.
-- Create, update, and manage courses.
-- Assign teachers to courses and manage student enrollment.
-- Manage the administrator password through the administrative API.
-
-### Teacher
-
-- Access assigned courses and manage course-specific question banks.
-- Create multiple-choice and essay questions.
-- Create, update, and delete exams, subject to application rules.
-- Add or remove exam questions and configure their point values.
-- View exam participants and submitted essay answers.
-- Grade essay answers manually.
-
-### Student
-
-- Register and access the system after account approval.
-- View enrolled courses and available exams.
-- Start timed exam attempts, retrieve questions, and save answers.
-- Retrieve saved answers and attempt status.
-- Submit an exam and retrieve its result when available.
-
-### Platform capabilities
-
-- Role-based access control with three distinct user roles.
-- Automatic expiration of overdue exam attempts using Spring Scheduling.
-- Automatic multiple-choice grading and manual essay grading.
-- Server-side time and exam-content access checks.
-- English and Persian interface with LTR and RTL layouts.
-- Separate frontend demo mode for exploring the interface.
-- Interactive Swagger UI and OpenAPI documentation.
-- Docker Compose deployment with a persistent PostgreSQL volume.
-
-## Technology Stack
-
-| Layer | Technologies |
-| --- | --- |
-| Language | Java 21 |
-| Backend | Spring Boot 4.1.3, Spring MVC |
-| Security | Spring Security, HTTP Basic Authentication |
-| Persistence | Spring Data JPA, Hibernate |
-| Database | PostgreSQL |
-| Validation | Jakarta Bean Validation |
-| API documentation | Springdoc OpenAPI, Swagger UI |
-| Frontend | HTML5, CSS3, Vanilla JavaScript |
-| Build | Apache Maven, Lombok |
-| Testing | Spring Boot test modules, JUnit |
-| Deployment | Docker, Docker Compose |
-
-## Architecture
-
-The application follows a layered architecture. Controllers expose REST endpoints, services implement business rules and transaction boundaries, repositories handle persistence, and DTOs and mappers separate API representations from database entities.
-
-```mermaid
-flowchart TD
-    UI[Browser / Bilingual Web UI] --> API[REST Controllers]
-    API --> SEC[Role and Access Checks]
-    SEC --> SVC[Service Layer]
-    JOB[Scheduled Exam Expiration] --> SVC
-    SVC --> REP[Spring Data JPA Repositories]
-    REP --> DB[(PostgreSQL)]
-```
-
-Spring Security filters requests before protected controllers are reached; service-level checks additionally enforce domain-specific access rules. The diagram groups these checks for readability.
-
-### Project structure
-
-```text
-online-exam-management/
-├── Dockerfile
-├── compose.yaml
-├── .dockerignore
-├── pom.xml
-├── LICENSE
-├── README.md
-└── src/
-    ├── main/
-    │   ├── java/com/exammanagement/onlineexam/
-    │   │   ├── config/
-    │   │   ├── controller/
-    │   │   ├── dto/
-    │   │   ├── entity/
-    │   │   ├── exception/
-    │   │   ├── mapper/
-    │   │   ├── repository/
-    │   │   ├── security/
-    │   │   ├── service/
-    │   │   │   └── impl/
-    │   │   └── OnlineExamManagementApplication.java
-    │   └── resources/
-    │       ├── application.properties
-    │       └── static/
-    │           ├── index.html
-    │           ├── style.css
-    │           ├── app.js
-    │           ├── api.js
-    │           ├── demo.js
-    │           ├── i18n.js
-    │           └── study.svg
-    └── test/
-        └── java/
-```
-
-The frontend is served by Spring Boot; a separate Node.js build or frontend server is not required.
-
-## Domain Model
-
-| Entity | Responsibility |
-| --- | --- |
-| `User` | Account identity, role, and approval status |
-| `Course` | Course information and teacher assignment |
-| `CourseEnrollment` | Student membership in a course |
-| `Question` | Course question-bank entry |
-| `QuestionOption` | Multiple-choice answer option |
-| `Exam` | Examination configuration |
-| `ExamQuestion` | Association between an exam and a question, including points |
-| `ExamAttempt` | Student participation and attempt lifecycle |
-| `ExamAnswer` | Saved response and grading information |
-
-Supported question types: `MULTIPLE_CHOICE`, `ESSAY`.
-
-Account statuses: `PENDING`, `APPROVED`, `REJECTED`.
-
-Attempt statuses: `IN_PROGRESS`, `SUBMITTED`, `EXPIRED`.
-
-## Getting Started
-
-Clone the repository and open its root directory in a terminal:
+Install Git and Docker Desktop or Docker Engine with Compose v2. Docker builds the Java application and serves the frontend from the same JAR.
 
 ```bash
 git clone https://github.com/A1Reza/online-exam-management.git
 cd online-exam-management
 ```
 
-### Option 1: Docker Compose (recommended for local deployment)
+Create a file named `.env` beside `compose.yaml`. Choose a unique local database password and replace the example value before starting.
 
-**Prerequisites:** Docker Engine or Docker Desktop with Docker Compose v2.
+```dotenv
+DB_PASSWORD=replace_with_a_local_database_password
+APP_PORT=8080
+```
 
-Ensure the database credentials configured in `compose.yaml` match the application's datasource configuration. If your Compose configuration references environment variables, supply their values before starting. Use the existing application administrator initialization settings; Docker does not require changing the account logic.
+Keep `.env` out of Git. The database password belongs to PostgreSQL. The web application manages its own user accounts.
 
 ```bash
 docker compose config -q
 docker compose up -d --build
 docker compose ps
-```
-
-Inspect startup logs:
-
-```bash
 docker compose logs -f app
 ```
 
-Open the application at <http://localhost:8080> (or the host port configured in Compose).
+Wait for Spring Boot to finish starting. Press **Ctrl+C** to exit the log viewer. The containers keep running.
 
-Stop the services:
-
-```bash
-docker compose down
-```
-
-The PostgreSQL named volume preserves data across normal container restarts and recreation. A fresh volume starts with a separate database; existing local PostgreSQL data is not migrated automatically.
-
-> **Warning:** `docker compose down -v` deletes Compose-managed named volumes, including the database volume.
-
-### Option 2: Run locally with Maven or IntelliJ IDEA
-
-**Prerequisites:** JDK 21, Maven (or the project's Maven Wrapper), and a running PostgreSQL instance.
-
-1. Create a PostgreSQL database named `online_exam_management`.
-2. Check the datasource URL, username, and password in `src/main/resources/application.properties`. Supply any environment variables referenced by your configuration.
-3. Import `pom.xml` as a Maven project in IntelliJ IDEA and select JDK 21.
-4. Run `OnlineExamManagementApplication`, or use the terminal command below.
-
-```bash
-mvn spring-boot:run
-```
-
-To package and run the application:
-
-```bash
-mvn clean package
-java -jar target/online-exam-management-0.0.1-SNAPSHOT.jar
-```
-
-Hibernate is configured to update the database schema. The application initializes its administrator according to the existing `AdminInitializer` configuration. Use the configured credentials rather than publishing passwords in this README.
-
-## API Documentation
-
-| Resource | Default local URL |
+| Open locally | What to do |
 | --- | --- |
-| Web application | <http://localhost:8080/> |
-| Swagger UI | <http://localhost:8080/swagger-ui.html> |
-| OpenAPI JSON | <http://localhost:8080/v3/api-docs> |
+| [Web application](http://localhost:8080/) | Choose a role and sign in, or select **Explore demo** to try the interface with simulated data. |
+| [Swagger UI](http://localhost:8080/swagger-ui.html) | Inspect request schemas and send requests to the running backend. |
+| [OpenAPI JSON](http://localhost:8080/v3/api-docs) | Import the API definition into a client or inspect it directly. |
 
-The API uses JSON request and response bodies where applicable. Protected endpoints require HTTP Basic authentication. In Swagger UI, select **Authorize** and enter the credentials of an approved account with the appropriate role.
+If you change `APP_PORT`, use that port in the links above. The language switch changes both the interface text and the reading direction.
 
-### API overview
+## Run your first exam
 
-The backend contains 20 REST controllers exposing 42 mapped operations. The following table highlights representative routes rather than duplicating the complete OpenAPI specification.
+Use real accounts for this walkthrough. Demo mode is useful for exploring dashboards, but it does not verify database persistence.
 
-| Method | Endpoint | Purpose |
+| Step | Role | Action |
 | --- | --- | --- |
-| POST | `/api/auth/register` | Register an account |
-| GET | `/api/admin/users` | List users |
-| PATCH | `/api/admin/users/{id}/approve` | Approve a user |
-| PATCH | `/api/admin/users/{id}/reject` | Reject a user |
-| GET | `/api/admin/courses` | List courses |
-| POST | `/api/admin/courses` | Create a course |
-| GET | `/api/teacher/courses` | List assigned courses |
-| GET | `/api/teacher/courses/{courseId}/questions` | List course questions |
-| GET | `/api/teacher/courses/{courseId}/exams` | List course exams |
-| POST | `/api/teacher/courses/{courseId}/exams` | Create an exam |
-| GET | `/api/student/courses` | List enrolled courses |
-| GET | `/api/student/courses/{courseId}/exams` | List available exams |
-| POST | `/api/student/courses/{courseId}/exams/{examId}/attempts` | Start an attempt |
-| GET | `/api/student/attempts/{attemptId}/questions` | Retrieve attempt questions |
-| PUT | `/api/student/attempts/{attemptId}/questions/{questionId}/answer` | Save an answer |
-| GET | `/api/student/attempts/{attemptId}/status` | Retrieve attempt status |
-| POST | `/api/student/attempts/{attemptId}/submit` | Submit an attempt |
-| GET | `/api/student/attempts/{attemptId}/result` | Retrieve an exam result |
+| 1 | Teacher and student | Register one account for each role. Both start as `PENDING`. |
+| 2 | Administrator | Sign in with the administrator account initialized on first startup. Approve both accounts, create a course, assign the teacher and enroll the student. |
+| 3 | Teacher | Add one multiple-choice question and one essay to the course bank. Create a timed exam, attach both questions and assign 2 and 3 points respectively. |
+| 4 | Student | Start the exam, answer both questions and wait for the save confirmation. Submit the attempt. |
+| 5 | Teacher | Open the participant list, review the essay and award 2 out of 3 points. |
+| 6 | Student | Reopen the attempt to view the result. A correct multiple-choice answer brings the total to **4 out of 5 (80%)**. |
 
-Example authenticated request (curl prompts for the password):
+**Before anyone starts**, check the questions and point values. The first attempt locks the exam against changes to its question assignments. For a second run, use another eligible student or a new exam.
+
+## API documentation
+
+[![Open local Swagger UI](https://img.shields.io/badge/Open%20local%20Swagger%20UI-85EA2D?logo=swagger&logoColor=black)](http://localhost:8080/swagger-ui.html)
+
+The application exposes **42 operations across 20 REST controllers**. Registration is public. Protected requests use stateless HTTP Basic authentication. In Swagger UI, choose **Authorize** and enter credentials for an approved account with the appropriate role.
+
+### Follow a student attempt
+
+Start by listing the student's courses. Replace `student_username` with an approved username. curl prompts for the password.
 
 ```bash
-curl -u admin http://localhost:8080/api/admin/users
+curl -u student_username http://localhost:8080/api/student/courses
 ```
 
-## Examination Workflow
+Use the returned course ID to list exams. Starting an exam begins the timer immediately. Keep the `id` from the start response as `attemptId`.
 
-1. A user registers and an administrator reviews the account.
-2. The administrator creates a course, assigns a teacher, and enrolls students.
-3. The teacher creates questions and configures an exam with point values.
-4. An eligible student starts an attempt and saves answers during the permitted time.
-5. The student submits the attempt, or the server expires it when the deadline passes.
-6. Multiple-choice answers are graded automatically; essay answers are graded by the teacher.
-7. The student retrieves the result according to the application's result-availability rules.
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/student/courses/{courseId}/exams` | Find an exam |
+| POST | `/api/student/courses/{courseId}/exams/{examId}/attempts` | Start the clock and return the attempt |
+| GET | `/api/student/attempts/{attemptId}/status` | Check state and remaining time |
+| GET | `/api/student/attempts/{attemptId}/questions` | Read questions and option IDs |
+| PUT | `/api/student/attempts/{attemptId}/questions/{questionId}/answer` | Save or replace one response |
+| GET | `/api/student/attempts/{attemptId}/answers` | Recover saved responses |
+| POST | `/api/student/attempts/{attemptId}/submit` | Finalize the attempt |
+| GET | `/api/student/attempts/{attemptId}/result` | Retrieve points and percentage after grading |
+
+For the answer endpoint, send `Content-Type: application/json` and use the body for the question type. Replace `41` with an option ID from that question.
+
+**Multiple choice**
+
+```json
+{ "selectedOptionId": 41 }
+```
+
+**Essay**
+
+```json
+{ "essayAnswer": "A transaction groups changes so they can be committed or rolled back together." }
+```
+
+The student answer route takes a `questionId`. The teacher grading route takes an `examQuestionId`, which identifies the question's assignment to that exam.
+
+<details>
+<summary>Registration, administration and teaching endpoints</summary>
+
+| Method | Path | Action |
+| --- | --- | --- |
+| POST | `/api/auth/register` | Register a student or teacher |
+| GET | `/api/admin/users` | Review accounts |
+| PATCH | `/api/admin/users/{id}/approve` | Approve an account |
+| PATCH | `/api/admin/users/{id}/reject` | Reject an account |
+| POST | `/api/admin/courses` | Create a course |
+| PATCH | `/api/admin/courses/{id}/teacher` | Assign a teacher |
+| POST | `/api/admin/courses/{id}/students` | Enroll a student |
+| GET | `/api/teacher/courses` | List assigned courses |
+| GET | `/api/teacher/courses/{courseId}/questions` | Browse the question bank |
+| POST | `/api/teacher/courses/{courseId}/exams` | Create an exam |
+| POST | `/api/teacher/courses/{courseId}/exams/{examId}/questions` | Attach a question |
+| GET | `/api/teacher/courses/{courseId}/exams/{examId}/participants` | Review participation |
+| GET | `/api/teacher/courses/{courseId}/exams/{examId}/attempts/{attemptId}/essay-answers` | Read essays |
+| PUT | `/api/teacher/courses/{courseId}/exams/{examId}/attempts/{attemptId}/essay-answers/{examQuestionId}/grade` | Award essay points |
+
+</details>
+
+## Deadlines and grading
 
 ```mermaid
 stateDiagram-v2
-    [*] --> IN_PROGRESS
-    IN_PROGRESS --> SUBMITTED: Student submits
-    IN_PROGRESS --> EXPIRED: Deadline passes
+    [*] --> IN_PROGRESS : Start exam
+    IN_PROGRESS --> SUBMITTED : Submit before deadline
+    IN_PROGRESS --> EXPIRED : Server detects deadline
     SUBMITTED --> [*]
     EXPIRED --> [*]
 ```
 
-### Automatic expiration
+- **Timekeeping.** The server records `startedAt` and `expiresAt` in UTC. Requests check the deadline, so the interval between scheduler runs grants no extra answering time.
+- **Disconnected students.** The scheduler locks up to 50 overdue attempts per transaction, creates missing answer records and marks attempts `EXPIRED`. It waits 10 seconds after each run by default.
+- **Scoring.** Finalization awards full points for a correct multiple-choice answer and zero for an incorrect or missing selection. The assigned teacher grades essays.
+- **Availability.** A submitted or expired attempt can still have ungraded answers. The result endpoint returns `409 Conflict` while grading is incomplete. Once all grades are valid, it returns the percentage rounded to two decimal places using `HALF_UP`.
 
-`ExamExpirationServiceImpl` runs as a scheduled Spring service. It retrieves overdue in-progress attempts in batches of up to 50, locks the selected records, finalizes missing answers, and marks the attempts as expired within a transaction. This process does not depend on a student's browser remaining connected.
+## Architecture
 
-The default fixed delay between scheduler executions is 10 seconds, configurable through `app.exam.expiration-check-delay-ms`. Request-time checks also enforce attempt deadlines.
+```mermaid
+flowchart TD
+    UI["Browser or Swagger UI"] --> Security["Spring Security"]
+    Security --> Controllers["REST controllers"]
+    Controllers --> Services["Transactional services"]
+    Scheduler["Expiration scheduler"] --> Services
+    Services --> Repos["Spring Data JPA"]
+    Repos --> DB[("PostgreSQL")]
+```
 
-## Security and Validation
+Spring Security checks roles before protected requests reach controllers. Services check course assignments, enrollment and attempt ownership. DTOs and mappers define what clients receive. The scheduler calls the same answer finalization service used by the exam workflow.
 
-- Stateless HTTP Basic authentication through Spring Security.
-- Role-specific API namespaces for administrators, teachers, and students.
-- Password encoding and account approval checks.
-- Service-level checks for course membership, ownership, and exam access.
-- Request validation using Jakarta Bean Validation.
-- Transactional persistence and centralized exception handling.
-- Exam-content protection and server-side deadline enforcement.
+| Layer | Implementation |
+| --- | --- |
+| Browser | HTML, CSS and vanilla JavaScript with English LTR and Persian RTL layouts |
+| Server | Java 21, Spring Boot 4.1.3, Spring MVC, Spring Security and Jakarta Validation |
+| Persistence | PostgreSQL, Hibernate and Spring Data JPA |
+| API tooling | Springdoc OpenAPI 3.2.1 and Swagger UI |
+| Build and runtime | Maven, Lombok, multi-stage Docker build and Docker Compose |
 
-This configuration is intended for local development and demonstration. HTTP Basic authentication should be used over HTTPS when deployed beyond localhost. Do not publish real credentials or expose the database publicly. These deployment recommendations do not require changing the existing application logic for local use.
+### Domain model
+
+A course owns a question bank. `ExamQuestion` assigns a question and its point value to a specific exam. `ExamAttempt` tracks one student's participation, while `ExamAnswer` stores the response and awarded points.
+
+```mermaid
+erDiagram
+    USER ||--o{ COURSE_ENROLLMENT : joins
+    COURSE ||--o{ COURSE_ENROLLMENT : includes
+    COURSE ||--o{ QUESTION : contains
+    QUESTION ||--o{ QUESTION_OPTION : offers
+    COURSE ||--o{ EXAM : defines
+    EXAM ||--o{ EXAM_QUESTION : includes
+    QUESTION ||--o{ EXAM_QUESTION : supplies
+    USER ||--o{ EXAM_ATTEMPT : starts
+    EXAM ||--o{ EXAM_ATTEMPT : receives
+    EXAM_ATTEMPT ||--o{ EXAM_ANSWER : contains
+```
+
+### Source guide
+
+| Location | Responsibility |
+| --- | --- |
+| [Backend](src/main/java/com/exammanagement/onlineexam/) | Application entry point, configuration, security, DTOs and mappers |
+| [Controllers](src/main/java/com/exammanagement/onlineexam/controller/) | Role-specific API routes |
+| [Services](src/main/java/com/exammanagement/onlineexam/service/impl/) | Access rules, exam lifecycle, grading and results |
+| [Entities](src/main/java/com/exammanagement/onlineexam/entity/) | Persistence model and status enums |
+| [Frontend](src/main/resources/static/) | Views, styles, API calls, demo data and translations |
+| [HTTP scenarios](http-requests/) | Numbered IntelliJ HTTP Client requests |
+
+## Configuration
+
+| Setting | Default or purpose |
+| --- | --- |
+| `APP_PORT` | Local web port, default `8080` |
+| `DB_PASSWORD` | Required by Compose for PostgreSQL and the application's datasource |
+| Database and role | `online_exam_management` and `exam` in Compose |
+| From the app container | `jdbc:postgresql://db:5432/online_exam_management` |
+| From IntelliJ or pgAdmin | `localhost:5433` for the Docker database |
+| `app.exam.expiration-check-delay-ms` | Fixed delay between scheduler runs, default `10000` |
+
+Compose waits for PostgreSQL's health check before starting the application. The named volume `postgres_data` keeps data across container recreation. A new volume starts with a separate database. It does not import an existing local installation.
+
+```bash
+# Inspect tables
+docker compose exec db psql -U exam -d online_exam_management -c "\dt"
+
+# Rebuild after source changes
+docker compose up -d --build
+
+# Stop and remove containers while keeping the database volume
+docker compose down
+```
+
+> [!WARNING]
+> Adding `-v` to `docker compose down` deletes the database volume. Changing `DB_PASSWORD` in `.env` alone does not reset a database role already initialized in that volume.
+
+### Run without Docker
+
+Install JDK 21, Maven and PostgreSQL. Create the database once in a PostgreSQL session with permission to create databases.
+
+```sql
+CREATE DATABASE online_exam_management;
+```
+
+Check [application.properties](src/main/resources/application.properties) against your local PostgreSQL connection. Use `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` to override it when needed. Hibernate updates tables in the existing database.
+
+Run `mvn spring-boot:run` from the project root, or import `pom.xml` into IntelliJ IDEA, select JDK 21 and run `OnlineExamManagementApplication`. The frontend is served automatically. Stop the Docker app first if it already occupies port 8080.
 
 ## Testing
 
-Run the available Maven tests with:
+Use a separate test database. Spring context tests connect to PostgreSQL and the HTTP scenarios create or modify records. Run the Maven tests and package checks from the repository root.
 
 ```bash
-mvn test
+mvn clean verify
 ```
 
-For tests that load the application context, ensure the configured PostgreSQL instance is available. The project includes application-context and database user-details service tests. Swagger UI can also be used to exercise the complete API manually.
+The Java tests cover application startup and database-backed user lookup. The HTTP Client scenarios run separately against a live application. Configure local credentials and IDs before sending requests. Keep private environment files out of commits.
 
-Suggested end-to-end verification:
-
-- Register and approve teacher and student accounts.
-- Create a course, assign its teacher, and enroll a student.
-- Create an exam containing both supported question types.
-- Start an attempt, save answers, and submit it.
-- Verify automatic grading, manual essay grading, and result retrieval.
-- Allow another attempt to expire and verify its final status.
-- Verify unauthorized role access is rejected and both UI languages work.
-
-This checklist describes recommended verification, not a claim that all tests have passed.
+| Scenario | Expected behavior |
+| --- | --- |
+| [Automatic expiration](http-requests/42-exam-auto-expiration.http) | An unattended attempt expires and further edits are rejected. |
+| [Unanswered questions](http-requests/43-exam-unanswered-finalization.http) | Missing answers receive records during finalization. |
+| [Content protection](http-requests/44-exam-content-protection.http) | Starting an attempt prevents changes to exam assignments. |
+| [Final regression](http-requests/51-final-project-regression.http) | Check the complete workflow through grading and results. |
 
 ## Troubleshooting
 
-| Issue | What to check |
+| Symptom | First check |
 | --- | --- |
-| Database connection failure | PostgreSQL readiness, database name, datasource credentials, and Compose service hostname |
-| Port 8080 already in use | Stop the conflicting process or change the host port mapping |
-| HTTP 401 | Credentials and account approval status |
-| HTTP 403 | Account role and resource access permissions |
-| Container fails to start | `docker compose logs app` and `docker compose logs db` |
-| Unexpected empty database | Confirm the correct PostgreSQL instance and named volume are in use |
+| Compose reports a missing password | Save `.env` beside `compose.yaml` and set a nonempty `DB_PASSWORD`. |
+| Application cannot reach PostgreSQL | Check `docker compose logs db` and confirm the container uses `db:5432`. |
+| Dashboard shows sample data | Return to sign-in and use an approved account instead of **Explore demo**. |
+| Attempt is missing in another browser | The UI stores attempt IDs locally. Use the original browser or query the status endpoint with the saved ID. |
+| Result request returns 409 | Check the response message, attempt status and any outstanding essay grades. |
+| Access denied | Check account approval, selected role, course membership and ownership of the requested resource. |
 
-## License
+## Contributing
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+Include the affected role, steps to reproduce the behavior and the checks you ran in your pull request. For UI changes, check both reading directions.
 
----
+## Author and license
 
-## Author
-
-**Reza Asadipour**
-
-- GitHub: [@A1Reza](https://github.com/A1Reza)
-- Repository: [Online Exam Management System](https://github.com/A1Reza/online-exam-management)
-
----
-
-Developed with Java and Spring Boot as a full-stack examination management application.
+**[Reza Asadipour](https://github.com/A1Reza)** · [Repository](https://github.com/A1Reza/online-exam-management) · [MIT License](LICENSE)
