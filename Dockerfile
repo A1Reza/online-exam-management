@@ -1,18 +1,23 @@
-# syntax=docker/dockerfile:1
+# Stage 1: Build the application
 FROM maven:3.9.11-eclipse-temurin-21 AS build
+
 WORKDIR /build
 
 COPY pom.xml .
-COPY src/main/ src/main/
 
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests package
+RUN mvn dependency:go-offline -B
 
+COPY src ./src
+
+RUN mvn clean package -DskipTests -B
+
+# Stage 2: Run the application
 FROM eclipse-temurin:21-jre-jammy
+
 WORKDIR /app
 
-COPY --from=build --chown=10001:10001 /build/target/online-exam-management-*.jar /app/app.jar
+COPY --from=build /build/target/*.jar app.jar
 
-USER 10001:10001
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
