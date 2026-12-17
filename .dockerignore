@@ -1,0 +1,7 @@
+**
+!pom.xml
+!src/
+!src/main/
+!src/main/**
+src/main/resources/create_db.sql
+**/.env*
